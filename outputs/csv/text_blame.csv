@@ -1,0 +1,3 @@
+bucket,low_rated_with_text,blames_delivery,blames_product,says_never_arrived,pct_blames_delivery,pct_blames_product,pct_says_never_arrived
+on_time,6488,1569,1287,852,24.18,19.84,13.13
+late,2747,1918,116,1412,69.82,4.22,51.4

@@ -1,0 +1,7 @@
+data/raw/*.csv
+olist.db
+dashboard/harness*.html
+dashboard/index.doc.json
+vendor/
+__pycache__/
+outputs/text_sample.txt

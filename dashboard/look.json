@@ -1,0 +1,45 @@
+{
+  "system": {
+    "name": "Indigo"
+  },
+  "light": {
+    "ground": "#f3f2fb",
+    "card": "#ffffff",
+    "text": "#1b1930",
+    "muted": "#5d5a7a",
+    "border": "#e1def1",
+    "good": "#006300",
+    "warning": "#734500",
+    "bad": "#8e2626",
+    "charts": [
+      "#4b3bc4",
+      "#7a4fb8",
+      "#2a78d6",
+      "#0c88a0",
+      "#00344c",
+      "#8b5d7d",
+      "#6f7a99",
+      "#8a7a3f"
+    ]
+  },
+  "dark": {
+    "ground": "#0d0b16",
+    "card": "#1a1726",
+    "text": "#f0efec",
+    "muted": "#898781",
+    "border": "#272726",
+    "good": "#25b020",
+    "warning": "#db9300",
+    "bad": "#ec7e7e",
+    "charts": [
+      "#9d8cf5",
+      "#d987cd",
+      "#5f9eea",
+      "#49b2c2",
+      "#81cffe",
+      "#d2a7c8",
+      "#93a3b1",
+      "#edddb6"
+    ]
+  }
+}

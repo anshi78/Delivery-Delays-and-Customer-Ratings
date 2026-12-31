@@ -1,0 +1,9 @@
+reason,orders
+shipped,1107
+canceled,625
+unavailable,609
+invoiced,314
+processing,301
+delivered but no delivery date,8
+created,5
+approved,2

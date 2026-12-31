@@ -1,0 +1,6473 @@
+{
+ "generated_from": "olist.db",
+ "source": "Olist Brazilian E-Commerce, Kaggle, CC BY-NC-SA 4.0",
+ "note": "Historical Brazilian marketplace data, Sep 2016 to Aug 2018. Figures do not transfer to other markets.",
+ "meta": {
+  "headline": {
+   "description": "Portfolio-level KPIs over all delivered orders with a delivery date.",
+   "row_count": 1
+  },
+  "rating_gap": {
+   "description": "KPI 'rating gap': low-rating rate of late orders minus that of on-time orders.",
+   "row_count": 2
+  },
+  "monthly": {
+   "description": "Q1. Monthly on-time and low-rating trend by purchase month, with a low-volume flag.",
+   "row_count": 23
+  },
+  "delay_bands": {
+   "description": "Q2. Low-rating rate by delay band (FR4).",
+   "row_count": 10
+  },
+  "delay_curve": {
+   "description": "Q2. Day-by-day curve from 5 days early to 14 days late, to locate the breakpoint.",
+   "row_count": 20
+  },
+  "stages": {
+   "description": "Q3/FR6. Average days in each stage, on-time vs late.",
+   "row_count": 2
+  },
+  "blame": {
+   "description": "Q3. Of late orders, how many were dispatched on time (carrier's problem) vs late (seller's).",
+   "row_count": 2
+  },
+  "excess_stage": {
+   "description": "Q3. Extra days a late order spends in each stage versus the on-time average.",
+   "row_count": 1
+  },
+  "routes": {
+   "description": "Q4/FR5. Routes ranked by late, low-rated orders. Minimum 200 delivered orders.",
+   "row_count": 48
+  },
+  "sellers": {
+   "description": "Q4/FR5. Sellers ranked by late, low-rated orders. Minimum 50 delivered single-seller orders.",
+   "row_count": 415
+  },
+  "categories": {
+   "description": "FR3. Categories by late rate. Minimum 500 delivered orders.",
+   "row_count": 26
+  },
+  "states": {
+   "description": "Q5. Promise versus reality by destination state (minimum 300 orders).\nThe average buffer is a weak guide, because a promise has to cover the slow tail of a\nroute, not its average. p90_actual_days is the time the slowest 10% of orders take, and\npromise_minus_p90 is how far the promised date sits beyond that. A negative value means\nthe promised date does not even cover the slowest tenth of that state's deliveries.",
+   "row_count": 21
+  },
+  "adjusted_gap": {
+   "description": "Rigour check. The crude gap mixes in route and category differences.\nThis repeats the comparison inside each route x category stratum that has at least\n5 late and 5 on-time reviewed orders, then reweights the late arm to the on-time\ncase mix (direct standardisation). A gap that survives is not just case mix.",
+   "row_count": 1
+  },
+  "concentration": {
+   "description": "How concentrated the damage is: cumulative share of late, low-rated orders by route.",
+   "row_count": 20
+  },
+  "coverage": {
+   "description": "Scope accounting: orders excluded from the analysis and why (BRD: report, do not hide).",
+   "row_count": 8
+  },
+  "quality": {
+   "description": "Data-quality facts that qualify every number above.",
+   "row_count": 1
+  },
+  "text_blame": {
+   "description": "What 1-2 star reviewers actually complain about, late versus on time.\nIf delay drives the rating, late low-ratings should blame delivery far more AND blame\nthe product no more. Portuguese text, matched on an accent-stripped lexicon.",
+   "row_count": 2
+  },
+  "text_placebo": {
+   "description": "Placebo. The same lexicon on 4-5 star reviews. Product complaints should\nbe equally rare for late and on-time orders: if they are, the lexicon is picking up what\npeople complain about, not merely how angry they are.",
+   "row_count": 2
+  },
+  "policy_frontier": {
+   "description": "Counterfactual (sql/03_policy.sql). Promise dates set from each route's\nown delivery distribution, fitted on orders purchased before 2018 and evaluated only on 2018\norders. The policy moves the promise, never the parcel. predicted_low_rating_rate applies the\ndelay-to-rating response learned on the training period to each policy's delay distribution;\nits accuracy is checkable against observed_low_rating_rate on the row for the rule actually\nin use.",
+   "row_count": 6
+  },
+  "delay_response_train": {
+   "description": "The delay-to-rating response the simulation uses, learned only on\norders purchased before 2018.",
+   "row_count": 8
+  }
+ },
+ "invariants_passed": true,
+ "data": {
+  "headline": [
+   {
+    "delivered_orders": 96470,
+    "late_orders": 6534,
+    "on_time_rate": 93.23,
+    "avg_delay_days": 10.62,
+    "reviews": 95824,
+    "low_rating_rate": 12.81,
+    "avg_review_score": 4.156,
+    "late_dispatch_rate": 9.03,
+    "late_low_rated": 3982
+   }
+  ],
+  "rating_gap": [
+   {
+    "bucket": "on_time",
+    "orders": 89936,
+    "reviews": 89443,
+    "low_rating_rate": 9.27,
+    "avg_review_score": 4.29
+   },
+   {
+    "bucket": "late",
+    "orders": 6534,
+    "reviews": 6381,
+    "low_rating_rate": 62.4,
+    "avg_review_score": 2.271
+   }
+  ],
+  "monthly": [
+   {
+    "month": "2016-09",
+    "orders": 1,
+    "on_time_rate": 0.0,
+    "low_rating_rate": 100.0,
+    "avg_delay_days": 36.0,
+    "low_volume": 1
+   },
+   {
+    "month": "2016-10",
+    "orders": 265,
+    "on_time_rate": 99.25,
+    "low_rating_rate": 16.41,
+    "avg_delay_days": 9.5,
+    "low_volume": 1
+   },
+   {
+    "month": "2016-12",
+    "orders": 1,
+    "on_time_rate": 100.0,
+    "low_rating_rate": 0.0,
+    "avg_delay_days": null,
+    "low_volume": 1
+   },
+   {
+    "month": "2017-01",
+    "orders": 750,
+    "on_time_rate": 97.07,
+    "low_rating_rate": 12.01,
+    "avg_delay_days": 20.23,
+    "low_volume": 1
+   },
+   {
+    "month": "2017-02",
+    "orders": 1653,
+    "on_time_rate": 97.04,
+    "low_rating_rate": 11.08,
+    "avg_delay_days": 20.8,
+    "low_volume": 0
+   },
+   {
+    "month": "2017-03",
+    "orders": 2546,
+    "on_time_rate": 95.44,
+    "low_rating_rate": 11.24,
+    "avg_delay_days": 25.43,
+    "low_volume": 0
+   },
+   {
+    "month": "2017-04",
+    "orders": 2303,
+    "on_time_rate": 93.44,
+    "low_rating_rate": 12.88,
+    "avg_delay_days": 12.34,
+    "low_volume": 0
+   },
+   {
+    "month": "2017-05",
+    "orders": 3545,
+    "on_time_rate": 97.01,
+    "low_rating_rate": 10.07,
+    "avg_delay_days": 12.54,
+    "low_volume": 0
+   },
+   {
+    "month": "2017-06",
+    "orders": 3135,
+    "on_time_rate": 96.97,
+    "low_rating_rate": 10.74,
+    "avg_delay_days": 14.26,
+    "low_volume": 0
+   },
+   {
+    "month": "2017-07",
+    "orders": 3872,
+    "on_time_rate": 97.21,
+    "low_rating_rate": 9.97,
+    "avg_delay_days": 11.69,
+    "low_volume": 0
+   },
+   {
+    "month": "2017-08",
+    "orders": 4193,
+    "on_time_rate": 97.09,
+    "low_rating_rate": 9.39,
+    "avg_delay_days": 8.79,
+    "low_volume": 0
+   },
+   {
+    "month": "2017-09",
+    "orders": 4150,
+    "on_time_rate": 95.61,
+    "low_rating_rate": 10.25,
+    "avg_delay_days": 9.38,
+    "low_volume": 0
+   },
+   {
+    "month": "2017-10",
+    "orders": 4478,
+    "on_time_rate": 95.82,
+    "low_rating_rate": 11.07,
+    "avg_delay_days": 9.24,
+    "low_volume": 0
+   },
+   {
+    "month": "2017-11",
+    "orders": 7288,
+    "on_time_rate": 87.6,
+    "low_rating_rate": 16.57,
+    "avg_delay_days": 11.18,
+    "low_volume": 0
+   },
+   {
+    "month": "2017-12",
+    "orders": 5513,
+    "on_time_rate": 92.54,
+    "low_rating_rate": 14.43,
+    "avg_delay_days": 9.73,
+    "low_volume": 0
+   },
+   {
+    "month": "2018-01",
+    "orders": 7069,
+    "on_time_rate": 94.3,
+    "low_rating_rate": 13.7,
+    "avg_delay_days": 11.88,
+    "low_volume": 0
+   },
+   {
+    "month": "2018-02",
+    "orders": 6555,
+    "on_time_rate": 85.87,
+    "low_rating_rate": 19.38,
+    "avg_delay_days": 12.58,
+    "low_volume": 0
+   },
+   {
+    "month": "2018-03",
+    "orders": 7003,
+    "on_time_rate": 81.04,
+    "low_rating_rate": 21.19,
+    "avg_delay_days": 10.02,
+    "low_volume": 0
+   },
+   {
+    "month": "2018-04",
+    "orders": 6798,
+    "on_time_rate": 95.5,
+    "low_rating_rate": 11.79,
+    "avg_delay_days": 10.4,
+    "low_volume": 0
+   },
+   {
+    "month": "2018-05",
+    "orders": 6749,
+    "on_time_rate": 93.44,
+    "low_rating_rate": 10.76,
+    "avg_delay_days": 7.1,
+    "low_volume": 0
+   },
+   {
+    "month": "2018-06",
+    "orders": 6096,
+    "on_time_rate": 98.84,
+    "low_rating_rate": 9.98,
+    "avg_delay_days": 13.35,
+    "low_volume": 0
+   },
+   {
+    "month": "2018-07",
+    "orders": 6156,
+    "on_time_rate": 96.62,
+    "low_rating_rate": 9.68,
+    "avg_delay_days": 8.42,
+    "low_volume": 0
+   },
+   {
+    "month": "2018-08",
+    "orders": 6351,
+    "on_time_rate": 93.81,
+    "low_rating_rate": 9.54,
+    "avg_delay_days": 4.42,
+    "low_volume": 0
+   }
+  ],
+  "delay_bands": [
+   {
+    "band": "01: 15+ days early",
+    "orders": 34939,
+    "reviews": 34771,
+    "low_rating_rate": 9.04,
+    "avg_review_score": 4.32
+   },
+   {
+    "band": "02: 8-14 days early",
+    "orders": 36364,
+    "reviews": 36158,
+    "low_rating_rate": 8.91,
+    "avg_review_score": 4.31
+   },
+   {
+    "band": "03: 4-7 days early",
+    "orders": 12598,
+    "reviews": 12529,
+    "low_rating_rate": 9.88,
+    "avg_review_score": 4.23
+   },
+   {
+    "band": "04: 1-3 days early",
+    "orders": 4743,
+    "reviews": 4705,
+    "low_rating_rate": 11.22,
+    "avg_review_score": 4.13
+   },
+   {
+    "band": "05: on the promised day",
+    "orders": 1292,
+    "reviews": 1280,
+    "low_rating_rate": 12.42,
+    "avg_review_score": 4.03
+   },
+   {
+    "band": "06: 1-2 days late",
+    "orders": 1370,
+    "reviews": 1356,
+    "low_rating_rate": 25.44,
+    "avg_review_score": 3.51
+   },
+   {
+    "band": "07: 3-5 days late",
+    "orders": 1400,
+    "reviews": 1366,
+    "low_rating_rate": 56.66,
+    "avg_review_score": 2.47
+   },
+   {
+    "band": "08: 6-10 days late",
+    "orders": 1672,
+    "reviews": 1634,
+    "low_rating_rate": 77.48,
+    "avg_review_score": 1.77
+   },
+   {
+    "band": "09: 11-20 days late",
+    "orders": 1297,
+    "reviews": 1261,
+    "low_rating_rate": 80.25,
+    "avg_review_score": 1.67
+   },
+   {
+    "band": "10: 21+ days late",
+    "orders": 795,
+    "reviews": 764,
+    "low_rating_rate": 76.57,
+    "avg_review_score": 1.77
+   }
+  ],
+  "delay_curve": [
+   {
+    "delay_days": -5,
+    "orders": 2219,
+    "reviews": 2208,
+    "low_rating_rate": 10.78,
+    "avg_review_score": 4.19
+   },
+   {
+    "delay_days": -4,
+    "orders": 1917,
+    "reviews": 1903,
+    "low_rating_rate": 11.04,
+    "avg_review_score": 4.15
+   },
+   {
+    "delay_days": -3,
+    "orders": 1731,
+    "reviews": 1715,
+    "low_rating_rate": 10.9,
+    "avg_review_score": 4.12
+   },
+   {
+    "delay_days": -2,
+    "orders": 1550,
+    "reviews": 1540,
+    "low_rating_rate": 11.75,
+    "avg_review_score": 4.12
+   },
+   {
+    "delay_days": -1,
+    "orders": 1462,
+    "reviews": 1450,
+    "low_rating_rate": 11.03,
+    "avg_review_score": 4.16
+   },
+   {
+    "delay_days": 0,
+    "orders": 1292,
+    "reviews": 1280,
+    "low_rating_rate": 12.42,
+    "avg_review_score": 4.03
+   },
+   {
+    "delay_days": 1,
+    "orders": 825,
+    "reviews": 820,
+    "low_rating_rate": 19.63,
+    "avg_review_score": 3.73
+   },
+   {
+    "delay_days": 2,
+    "orders": 545,
+    "reviews": 536,
+    "low_rating_rate": 34.33,
+    "avg_review_score": 3.18
+   },
+   {
+    "delay_days": 3,
+    "orders": 500,
+    "reviews": 496,
+    "low_rating_rate": 50.4,
+    "avg_review_score": 2.68
+   },
+   {
+    "delay_days": 4,
+    "orders": 453,
+    "reviews": 436,
+    "low_rating_rate": 55.96,
+    "avg_review_score": 2.5
+   },
+   {
+    "delay_days": 5,
+    "orders": 447,
+    "reviews": 434,
+    "low_rating_rate": 64.52,
+    "avg_review_score": 2.2
+   },
+   {
+    "delay_days": 6,
+    "orders": 419,
+    "reviews": 407,
+    "low_rating_rate": 76.66,
+    "avg_review_score": 1.81
+   },
+   {
+    "delay_days": 7,
+    "orders": 483,
+    "reviews": 471,
+    "low_rating_rate": 73.46,
+    "avg_review_score": 1.91
+   },
+   {
+    "delay_days": 8,
+    "orders": 336,
+    "reviews": 330,
+    "low_rating_rate": 78.48,
+    "avg_review_score": 1.71
+   },
+   {
+    "delay_days": 9,
+    "orders": 227,
+    "reviews": 219,
+    "low_rating_rate": 80.82,
+    "avg_review_score": 1.67
+   },
+   {
+    "delay_days": 10,
+    "orders": 207,
+    "reviews": 207,
+    "low_rating_rate": 83.09,
+    "avg_review_score": 1.58
+   },
+   {
+    "delay_days": 11,
+    "orders": 181,
+    "reviews": 177,
+    "low_rating_rate": 79.1,
+    "avg_review_score": 1.73
+   },
+   {
+    "delay_days": 12,
+    "orders": 160,
+    "reviews": 155,
+    "low_rating_rate": 80.0,
+    "avg_review_score": 1.66
+   },
+   {
+    "delay_days": 13,
+    "orders": 196,
+    "reviews": 189,
+    "low_rating_rate": 78.31,
+    "avg_review_score": 1.73
+   },
+   {
+    "delay_days": 14,
+    "orders": 171,
+    "reviews": 169,
+    "low_rating_rate": 82.25,
+    "avg_review_score": 1.59
+   }
+  ],
+  "stages": [
+   {
+    "bucket": "on_time",
+    "orders": 89936,
+    "approval_days": 0.42,
+    "seller_days": 2.65,
+    "carrier_days": 7.99,
+    "total_days": 11.0,
+    "promised_days": 24.45
+   },
+   {
+    "bucket": "late",
+    "orders": 6534,
+    "approval_days": 0.51,
+    "seller_days": 5.57,
+    "carrier_days": 27.89,
+    "total_days": 33.95,
+    "promised_days": 23.29
+   }
+  ],
+  "blame": [
+   {
+    "dispatch": "dispatched_on_time",
+    "late_orders": 4719,
+    "share_of_late": 72.2,
+    "avg_delay_days": 10.92,
+    "seller_days": 2.56,
+    "carrier_days": 31.56
+   },
+   {
+    "dispatch": "dispatched_late",
+    "late_orders": 1814,
+    "share_of_late": 27.8,
+    "avg_delay_days": 9.85,
+    "seller_days": 13.37,
+    "carrier_days": 18.34
+   }
+  ],
+  "excess_stage": [
+   {
+    "excess_approval_days": 0.09,
+    "excess_seller_days": 2.92,
+    "excess_carrier_days": 19.9
+   }
+  ],
+  "routes": [
+   {
+    "route": "SP -> RJ",
+    "seller_state": "SP",
+    "customer_state": "RJ",
+    "orders": 8048,
+    "late_orders": 1147,
+    "late_rate": 14.25,
+    "avg_delay_days": 13.47,
+    "late_low_rated": 838,
+    "low_rating_rate": 19.74,
+    "avg_buffer_days": 10.67
+   },
+   {
+    "route": "SP -> SP",
+    "seller_state": "SP",
+    "customer_state": "SP",
+    "orders": 30313,
+    "late_orders": 1425,
+    "late_rate": 4.7,
+    "avg_delay_days": 7.78,
+    "late_low_rated": 736,
+    "low_rating_rate": 10.29,
+    "avg_buffer_days": 9.95
+   },
+   {
+    "route": "SP -> MG",
+    "seller_state": "SP",
+    "customer_state": "MG",
+    "orders": 7326,
+    "late_orders": 391,
+    "late_rate": 5.34,
+    "avg_delay_days": 7.76,
+    "late_low_rated": 226,
+    "low_rating_rate": 11.91,
+    "avg_buffer_days": 12.55
+   },
+   {
+    "route": "SP -> BA",
+    "seller_state": "SP",
+    "customer_state": "BA",
+    "orders": 2278,
+    "late_orders": 297,
+    "late_rate": 13.04,
+    "avg_delay_days": 10.19,
+    "late_low_rated": 172,
+    "low_rating_rate": 17.76,
+    "avg_buffer_days": 10.61
+   },
+   {
+    "route": "SP -> RS",
+    "seller_state": "SP",
+    "customer_state": "RS",
+    "orders": 3540,
+    "late_orders": 238,
+    "late_rate": 6.72,
+    "avg_delay_days": 10.72,
+    "late_low_rated": 149,
+    "low_rating_rate": 12.44,
+    "avg_buffer_days": 14.06
+   },
+   {
+    "route": "SP -> SC",
+    "seller_state": "SP",
+    "customer_state": "SC",
+    "orders": 2306,
+    "late_orders": 222,
+    "late_rate": 9.63,
+    "avg_delay_days": 7.88,
+    "late_low_rated": 137,
+    "low_rating_rate": 14.61,
+    "avg_buffer_days": 10.88
+   },
+   {
+    "route": "SP -> ES",
+    "seller_state": "SP",
+    "customer_state": "ES",
+    "orders": 1444,
+    "late_orders": 180,
+    "late_rate": 12.47,
+    "avg_delay_days": 9.95,
+    "late_low_rated": 96,
+    "low_rating_rate": 14.34,
+    "avg_buffer_days": 9.42
+   },
+   {
+    "route": "PR -> RJ",
+    "seller_state": "PR",
+    "customer_state": "RJ",
+    "orders": 951,
+    "late_orders": 117,
+    "late_rate": 12.3,
+    "avg_delay_days": 14.8,
+    "late_low_rated": 86,
+    "low_rating_rate": 19.51,
+    "avg_buffer_days": 12.88
+   },
+   {
+    "route": "SP -> CE",
+    "seller_state": "SP",
+    "customer_state": "CE",
+    "orders": 961,
+    "late_orders": 133,
+    "late_rate": 13.84,
+    "avg_delay_days": 13.93,
+    "late_low_rated": 85,
+    "low_rating_rate": 16.63,
+    "avg_buffer_days": 10.73
+   },
+   {
+    "route": "SP -> PE",
+    "seller_state": "SP",
+    "customer_state": "PE",
+    "orders": 1126,
+    "late_orders": 111,
+    "late_rate": 9.86,
+    "avg_delay_days": 12.09,
+    "late_low_rated": 76,
+    "low_rating_rate": 15.17,
+    "avg_buffer_days": 13.51
+   },
+   {
+    "route": "SP -> PR",
+    "seller_state": "SP",
+    "customer_state": "PR",
+    "orders": 3077,
+    "late_orders": 138,
+    "late_rate": 4.48,
+    "avg_delay_days": 8.83,
+    "late_low_rated": 74,
+    "low_rating_rate": 11.29,
+    "avg_buffer_days": 12.91
+   },
+   {
+    "route": "RJ -> SP",
+    "seller_state": "RJ",
+    "customer_state": "SP",
+    "orders": 1299,
+    "late_orders": 103,
+    "late_rate": 7.93,
+    "avg_delay_days": 10.31,
+    "late_low_rated": 66,
+    "low_rating_rate": 12.85,
+    "avg_buffer_days": 11.56
+   },
+   {
+    "route": "SP -> GO",
+    "seller_state": "SP",
+    "customer_state": "GO",
+    "orders": 1394,
+    "late_orders": 106,
+    "late_rate": 7.6,
+    "avg_delay_days": 11.08,
+    "late_low_rated": 66,
+    "low_rating_rate": 13.55,
+    "avg_buffer_days": 11.37
+   },
+   {
+    "route": "SP -> DF",
+    "seller_state": "SP",
+    "customer_state": "DF",
+    "orders": 1365,
+    "late_orders": 89,
+    "late_rate": 6.52,
+    "avg_delay_days": 6.83,
+    "late_low_rated": 64,
+    "low_rating_rate": 14.52,
+    "avg_buffer_days": 11.34
+   },
+   {
+    "route": "PR -> SP",
+    "seller_state": "PR",
+    "customer_state": "SP",
+    "orders": 2873,
+    "late_orders": 90,
+    "late_rate": 3.13,
+    "avg_delay_days": 10.09,
+    "late_low_rated": 62,
+    "low_rating_rate": 9.31,
+    "avg_buffer_days": 14.98
+   },
+   {
+    "route": "SP -> MA",
+    "seller_state": "SP",
+    "customer_state": "MA",
+    "orders": 486,
+    "late_orders": 93,
+    "late_rate": 19.14,
+    "avg_delay_days": 10.16,
+    "late_low_rated": 61,
+    "low_rating_rate": 21.99,
+    "avg_buffer_days": 9.18
+   },
+   {
+    "route": "MG -> RJ",
+    "seller_state": "MG",
+    "customer_state": "RJ",
+    "orders": 1124,
+    "late_orders": 94,
+    "late_rate": 8.36,
+    "avg_delay_days": 12.93,
+    "late_low_rated": 57,
+    "low_rating_rate": 12.54,
+    "avg_buffer_days": 13.22
+   },
+   {
+    "route": "SP -> PA",
+    "seller_state": "SP",
+    "customer_state": "PA",
+    "orders": 675,
+    "late_orders": 81,
+    "late_rate": 12.0,
+    "avg_delay_days": 11.32,
+    "late_low_rated": 56,
+    "low_rating_rate": 17.57,
+    "avg_buffer_days": 13.96
+   },
+   {
+    "route": "MG -> SP",
+    "seller_state": "MG",
+    "customer_state": "SP",
+    "orders": 2506,
+    "late_orders": 91,
+    "late_rate": 3.63,
+    "avg_delay_days": 10.47,
+    "late_low_rated": 42,
+    "low_rating_rate": 9.3,
+    "avg_buffer_days": 13.43
+   },
+   {
+    "route": "SP -> AL",
+    "seller_state": "SP",
+    "customer_state": "AL",
+    "orders": 254,
+    "late_orders": 61,
+    "late_rate": 24.02,
+    "avg_delay_days": 9.26,
+    "late_low_rated": 39,
+    "low_rating_rate": 24.21,
+    "avg_buffer_days": 7.81
+   },
+   {
+    "route": "SP -> MS",
+    "seller_state": "SP",
+    "customer_state": "MS",
+    "orders": 471,
+    "late_orders": 59,
+    "late_rate": 12.53,
+    "avg_delay_days": 8.53,
+    "late_low_rated": 37,
+    "low_rating_rate": 15.07,
+    "avg_buffer_days": 10.0
+   },
+   {
+    "route": "SC -> SP",
+    "seller_state": "SC",
+    "customer_state": "SP",
+    "orders": 1288,
+    "late_orders": 48,
+    "late_rate": 3.73,
+    "avg_delay_days": 10.0,
+    "late_low_rated": 33,
+    "low_rating_rate": 11.28,
+    "avg_buffer_days": 14.51
+   },
+   {
+    "route": "SP -> PI",
+    "seller_state": "SP",
+    "customer_state": "PI",
+    "orders": 327,
+    "late_orders": 54,
+    "late_rate": 16.51,
+    "avg_delay_days": 14.44,
+    "late_low_rated": 33,
+    "low_rating_rate": 16.72,
+    "avg_buffer_days": 10.4
+   },
+   {
+    "route": "SC -> RJ",
+    "seller_state": "SC",
+    "customer_state": "RJ",
+    "orders": 465,
+    "late_orders": 43,
+    "late_rate": 9.25,
+    "avg_delay_days": 16.7,
+    "late_low_rated": 30,
+    "low_rating_rate": 17.61,
+    "avg_buffer_days": 13.33
+   },
+   {
+    "route": "SP -> SE",
+    "seller_state": "SP",
+    "customer_state": "SE",
+    "orders": 205,
+    "late_orders": 34,
+    "late_rate": 16.59,
+    "avg_delay_days": 15.91,
+    "late_low_rated": 24,
+    "low_rating_rate": 19.02,
+    "avg_buffer_days": 9.3
+   },
+   {
+    "route": "MG -> MG",
+    "seller_state": "MG",
+    "customer_state": "MG",
+    "orders": 1507,
+    "late_orders": 38,
+    "late_rate": 2.52,
+    "avg_delay_days": 9.95,
+    "late_low_rated": 23,
+    "low_rating_rate": 8.13,
+    "avg_buffer_days": 12.34
+   },
+   {
+    "route": "RJ -> RJ",
+    "seller_state": "RJ",
+    "customer_state": "RJ",
+    "orders": 943,
+    "late_orders": 45,
+    "late_rate": 4.77,
+    "avg_delay_days": 10.89,
+    "late_low_rated": 23,
+    "low_rating_rate": 9.01,
+    "avg_buffer_days": 12.97
+   },
+   {
+    "route": "SP -> RN",
+    "seller_state": "SP",
+    "customer_state": "RN",
+    "orders": 330,
+    "late_orders": 33,
+    "late_rate": 10.0,
+    "avg_delay_days": 14.36,
+    "late_low_rated": 23,
+    "low_rating_rate": 13.15,
+    "avg_buffer_days": 12.84
+   },
+   {
+    "route": "MG -> BA",
+    "seller_state": "MG",
+    "customer_state": "BA",
+    "orders": 362,
+    "late_orders": 36,
+    "late_rate": 9.94,
+    "avg_delay_days": 21.06,
+    "late_low_rated": 22,
+    "low_rating_rate": 12.78,
+    "avg_buffer_days": 10.58
+   },
+   {
+    "route": "PR -> MG",
+    "seller_state": "PR",
+    "customer_state": "MG",
+    "orders": 803,
+    "late_orders": 32,
+    "late_rate": 3.99,
+    "avg_delay_days": 12.56,
+    "late_low_rated": 19,
+    "low_rating_rate": 10.75,
+    "avg_buffer_days": 15.36
+   },
+   {
+    "route": "SP -> PB",
+    "seller_state": "SP",
+    "customer_state": "PB",
+    "orders": 333,
+    "late_orders": 35,
+    "late_rate": 10.51,
+    "avg_delay_days": 9.29,
+    "late_low_rated": 19,
+    "low_rating_rate": 14.89,
+    "avg_buffer_days": 12.89
+   },
+   {
+    "route": "SP -> MT",
+    "seller_state": "SP",
+    "customer_state": "MT",
+    "orders": 640,
+    "late_orders": 38,
+    "late_rate": 5.94,
+    "avg_delay_days": 11.05,
+    "late_low_rated": 18,
+    "low_rating_rate": 11.5,
+    "avg_buffer_days": 14.34
+   },
+   {
+    "route": "PR -> RS",
+    "seller_state": "PR",
+    "customer_state": "RS",
+    "orders": 562,
+    "late_orders": 24,
+    "late_rate": 4.27,
+    "avg_delay_days": 9.46,
+    "late_low_rated": 16,
+    "low_rating_rate": 9.07,
+    "avg_buffer_days": 13.25
+   },
+   {
+    "route": "RJ -> MG",
+    "seller_state": "RJ",
+    "customer_state": "MG",
+    "orders": 547,
+    "late_orders": 33,
+    "late_rate": 6.03,
+    "avg_delay_days": 9.33,
+    "late_low_rated": 15,
+    "low_rating_rate": 10.7,
+    "avg_buffer_days": 13.02
+   },
+   {
+    "route": "PR -> SC",
+    "seller_state": "PR",
+    "customer_state": "SC",
+    "orders": 382,
+    "late_orders": 21,
+    "late_rate": 5.5,
+    "avg_delay_days": 10.0,
+    "late_low_rated": 12,
+    "low_rating_rate": 9.45,
+    "avg_buffer_days": 12.2
+   },
+   {
+    "route": "RJ -> PR",
+    "seller_state": "RJ",
+    "customer_state": "PR",
+    "orders": 200,
+    "late_orders": 17,
+    "late_rate": 8.5,
+    "avg_delay_days": 9.06,
+    "late_low_rated": 11,
+    "low_rating_rate": 16.58,
+    "avg_buffer_days": 13.64
+   },
+   {
+    "route": "RS -> RJ",
+    "seller_state": "RS",
+    "customer_state": "RJ",
+    "orders": 240,
+    "late_orders": 17,
+    "late_rate": 7.08,
+    "avg_delay_days": 11.82,
+    "late_low_rated": 11,
+    "low_rating_rate": 14.96,
+    "avg_buffer_days": 14.99
+   },
+   {
+    "route": "MG -> RS",
+    "seller_state": "MG",
+    "customer_state": "RS",
+    "orders": 273,
+    "late_orders": 12,
+    "late_rate": 4.4,
+    "avg_delay_days": 11.42,
+    "late_low_rated": 8,
+    "low_rating_rate": 11.4,
+    "avg_buffer_days": 16.56
+   },
+   {
+    "route": "MG -> SC",
+    "seller_state": "MG",
+    "customer_state": "SC",
+    "orders": 248,
+    "late_orders": 16,
+    "late_rate": 6.45,
+    "avg_delay_days": 10.81,
+    "late_low_rated": 8,
+    "low_rating_rate": 11.43,
+    "avg_buffer_days": 13.08
+   },
+   {
+    "route": "SC -> RS",
+    "seller_state": "SC",
+    "customer_state": "RS",
+    "orders": 286,
+    "late_orders": 14,
+    "late_rate": 4.9,
+    "avg_delay_days": 6.79,
+    "late_low_rated": 8,
+    "low_rating_rate": 9.51,
+    "avg_buffer_days": 12.24
+   },
+   {
+    "route": "SC -> MG",
+    "seller_state": "SC",
+    "customer_state": "MG",
+    "orders": 422,
+    "late_orders": 15,
+    "late_rate": 3.55,
+    "avg_delay_days": 13.2,
+    "late_low_rated": 7,
+    "low_rating_rate": 13.1,
+    "avg_buffer_days": 15.72
+   },
+   {
+    "route": "SC -> SC",
+    "seller_state": "SC",
+    "customer_state": "SC",
+    "orders": 253,
+    "late_orders": 11,
+    "late_rate": 4.35,
+    "avg_delay_days": 8.09,
+    "late_low_rated": 6,
+    "low_rating_rate": 7.94,
+    "avg_buffer_days": 11.15
+   },
+   {
+    "route": "PR -> PR",
+    "seller_state": "PR",
+    "customer_state": "PR",
+    "orders": 703,
+    "late_orders": 19,
+    "late_rate": 2.7,
+    "avg_delay_days": 4.37,
+    "late_low_rated": 5,
+    "low_rating_rate": 6.89,
+    "avg_buffer_days": 12.34
+   },
+   {
+    "route": "DF -> SP",
+    "seller_state": "DF",
+    "customer_state": "SP",
+    "orders": 306,
+    "late_orders": 7,
+    "late_rate": 2.29,
+    "avg_delay_days": 9.57,
+    "late_low_rated": 4,
+    "low_rating_rate": 10.78,
+    "avg_buffer_days": 13.13
+   },
+   {
+    "route": "RS -> SP",
+    "seller_state": "RS",
+    "customer_state": "SP",
+    "orders": 658,
+    "late_orders": 8,
+    "late_rate": 1.22,
+    "avg_delay_days": 28.88,
+    "late_low_rated": 4,
+    "low_rating_rate": 7.0,
+    "avg_buffer_days": 18.58
+   },
+   {
+    "route": "RS -> RS",
+    "seller_state": "RS",
+    "customer_state": "RS",
+    "orders": 287,
+    "late_orders": 8,
+    "late_rate": 2.79,
+    "avg_delay_days": 7.63,
+    "late_low_rated": 3,
+    "low_rating_rate": 3.85,
+    "avg_buffer_days": 11.38
+   },
+   {
+    "route": "SC -> PR",
+    "seller_state": "SC",
+    "customer_state": "PR",
+    "orders": 282,
+    "late_orders": 7,
+    "late_rate": 2.48,
+    "avg_delay_days": 8.0,
+    "late_low_rated": 2,
+    "low_rating_rate": 7.12,
+    "avg_buffer_days": 14.25
+   },
+   {
+    "route": "MG -> PR",
+    "seller_state": "MG",
+    "customer_state": "PR",
+    "orders": 362,
+    "late_orders": 4,
+    "late_rate": 1.1,
+    "avg_delay_days": 8.25,
+    "late_low_rated": 1,
+    "low_rating_rate": 7.76,
+    "avg_buffer_days": 15.81
+   }
+  ],
+  "sellers": [
+   {
+    "seller_id": "4a3ca9315b744ce9f8e9374361493884",
+    "seller_state": "SP",
+    "orders": 1673,
+    "late_orders": 168,
+    "late_rate": 10.04,
+    "late_dispatch_rate": 9.03,
+    "seller_days": 2.4,
+    "late_low_rated": 105,
+    "avg_review_score": 3.91
+   },
+   {
+    "seller_id": "1f50f920176fa81dab994f9023523100",
+    "seller_state": "SP",
+    "orders": 1364,
+    "late_orders": 124,
+    "late_rate": 9.09,
+    "late_dispatch_rate": 10.92,
+    "seller_days": 3.49,
+    "late_low_rated": 79,
+    "avg_review_score": 4.18
+   },
+   {
+    "seller_id": "4869f7a5dfa277a7dca6462dcf3b52b2",
+    "seller_state": "SP",
+    "orders": 1111,
+    "late_orders": 118,
+    "late_rate": 10.62,
+    "late_dispatch_rate": 5.58,
+    "seller_days": 2.39,
+    "late_low_rated": 78,
+    "avg_review_score": 4.18
+   },
+   {
+    "seller_id": "7c67e1448b00f6e969d365cea6b010ab",
+    "seller_state": "SP",
+    "orders": 963,
+    "late_orders": 89,
+    "late_rate": 9.24,
+    "late_dispatch_rate": 29.91,
+    "seller_days": 11.45,
+    "late_low_rated": 63,
+    "avg_review_score": 3.51
+   },
+   {
+    "seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+    "seller_state": "SP",
+    "orders": 1646,
+    "late_orders": 87,
+    "late_rate": 5.29,
+    "late_dispatch_rate": 0.73,
+    "seller_days": 2.4,
+    "late_low_rated": 58,
+    "avg_review_score": 4.16
+   },
+   {
+    "seller_id": "8b321bb669392f5163d04c59e235e066",
+    "seller_state": "SP",
+    "orders": 917,
+    "late_orders": 80,
+    "late_rate": 8.72,
+    "late_dispatch_rate": 4.8,
+    "seller_days": 2.05,
+    "late_low_rated": 53,
+    "avg_review_score": 4.12
+   },
+   {
+    "seller_id": "6560211a19b47992c3666cc44a7e94c0",
+    "seller_state": "SP",
+    "orders": 1788,
+    "late_orders": 95,
+    "late_rate": 5.31,
+    "late_dispatch_rate": 0.56,
+    "seller_days": 1.25,
+    "late_low_rated": 52,
+    "avg_review_score": 4.0
+   },
+   {
+    "seller_id": "ea8482cd71df3c1969d7b9473ff13abc",
+    "seller_state": "SP",
+    "orders": 1116,
+    "late_orders": 96,
+    "late_rate": 8.6,
+    "late_dispatch_rate": 7.8,
+    "seller_days": 2.97,
+    "late_low_rated": 50,
+    "avg_review_score": 4.05
+   },
+   {
+    "seller_id": "7d13fca15225358621be4086e1eb0964",
+    "seller_state": "SP",
+    "orders": 548,
+    "late_orders": 64,
+    "late_rate": 11.68,
+    "late_dispatch_rate": 15.15,
+    "seller_days": 3.54,
+    "late_low_rated": 48,
+    "avg_review_score": 4.08
+   },
+   {
+    "seller_id": "da8622b14eb17ae2831f4ac5b9dab84a",
+    "seller_state": "SP",
+    "orders": 1272,
+    "late_orders": 85,
+    "late_rate": 6.68,
+    "late_dispatch_rate": 4.48,
+    "seller_days": 2.29,
+    "late_low_rated": 48,
+    "avg_review_score": 4.22
+   },
+   {
+    "seller_id": "1025f0e2d44d7041d6cf58b6550e0bfa",
+    "seller_state": "SP",
+    "orders": 879,
+    "late_orders": 72,
+    "late_rate": 8.19,
+    "late_dispatch_rate": 18.32,
+    "seller_days": 3.89,
+    "late_low_rated": 42,
+    "avg_review_score": 4.04
+   },
+   {
+    "seller_id": "06a2c3af7b3aee5d69171b0e14f0ee87",
+    "seller_state": "MA",
+    "orders": 388,
+    "late_orders": 74,
+    "late_rate": 19.07,
+    "late_dispatch_rate": 31.19,
+    "seller_days": 4.68,
+    "late_low_rated": 41,
+    "avg_review_score": 4.02
+   },
+   {
+    "seller_id": "620c87c171fb2a6dd6e8bb4dec959fc6",
+    "seller_state": "RJ",
+    "orders": 717,
+    "late_orders": 63,
+    "late_rate": 8.79,
+    "late_dispatch_rate": 7.53,
+    "seller_days": 2.4,
+    "late_low_rated": 40,
+    "avg_review_score": 4.32
+   },
+   {
+    "seller_id": "955fee9216a65b617aa5c0531780ce60",
+    "seller_state": "SP",
+    "orders": 1252,
+    "late_orders": 77,
+    "late_rate": 6.15,
+    "late_dispatch_rate": 0.72,
+    "seller_days": 1.74,
+    "late_low_rated": 39,
+    "avg_review_score": 4.21
+   },
+   {
+    "seller_id": "7a67c85e85bb2ce8582c35f2203ad736",
+    "seller_state": "SP",
+    "orders": 1120,
+    "late_orders": 60,
+    "late_rate": 5.36,
+    "late_dispatch_rate": 2.77,
+    "seller_days": 1.62,
+    "late_low_rated": 38,
+    "avg_review_score": 4.32
+   },
+   {
+    "seller_id": "3d871de0142ce09b7081e2b9d1733cb1",
+    "seller_state": "SP",
+    "orders": 1044,
+    "late_orders": 58,
+    "late_rate": 5.56,
+    "late_dispatch_rate": 13.12,
+    "seller_days": 2.98,
+    "late_low_rated": 36,
+    "avg_review_score": 4.21
+   },
+   {
+    "seller_id": "fa1c13f2614d7b5c4749cbc52fecda94",
+    "seller_state": "SP",
+    "orders": 566,
+    "late_orders": 53,
+    "late_rate": 9.36,
+    "late_dispatch_rate": 8.13,
+    "seller_days": 2.39,
+    "late_low_rated": 34,
+    "avg_review_score": 4.39
+   },
+   {
+    "seller_id": "8160255418d5aaa7dbdc9f4c64ebda44",
+    "seller_state": "SP",
+    "orders": 355,
+    "late_orders": 51,
+    "late_rate": 14.37,
+    "late_dispatch_rate": 25.35,
+    "seller_days": 3.75,
+    "late_low_rated": 31,
+    "avg_review_score": 4.03
+   },
+   {
+    "seller_id": "1835b56ce799e6a4dc4eddc053f04066",
+    "seller_state": "SP",
+    "orders": 375,
+    "late_orders": 43,
+    "late_rate": 11.47,
+    "late_dispatch_rate": 2.67,
+    "seller_days": 1.71,
+    "late_low_rated": 29,
+    "avg_review_score": 3.77
+   },
+   {
+    "seller_id": "855668e0971d4dfd7bef1b6a4133b41b",
+    "seller_state": "SP",
+    "orders": 296,
+    "late_orders": 38,
+    "late_rate": 12.84,
+    "late_dispatch_rate": 18.58,
+    "seller_days": 5.93,
+    "late_low_rated": 28,
+    "avg_review_score": 3.88
+   },
+   {
+    "seller_id": "88460e8ebdecbfecb5f9601833981930",
+    "seller_state": "PR",
+    "orders": 227,
+    "late_orders": 42,
+    "late_rate": 18.5,
+    "late_dispatch_rate": 51.1,
+    "seller_days": 8.01,
+    "late_low_rated": 28,
+    "avg_review_score": 3.51
+   },
+   {
+    "seller_id": "cca3071e3e9bb7d12640c9fbe2301306",
+    "seller_state": "SP",
+    "orders": 665,
+    "late_orders": 32,
+    "late_rate": 4.81,
+    "late_dispatch_rate": 6.77,
+    "seller_days": 3.56,
+    "late_low_rated": 25,
+    "avg_review_score": 3.97
+   },
+   {
+    "seller_id": "e5a3438891c0bfdb9394643f95273d8e",
+    "seller_state": "SP",
+    "orders": 213,
+    "late_orders": 34,
+    "late_rate": 15.96,
+    "late_dispatch_rate": 17.84,
+    "seller_days": 3.38,
+    "late_low_rated": 25,
+    "avg_review_score": 4.01
+   },
+   {
+    "seller_id": "391fc6631aebcf3004804e51b40bcf1e",
+    "seller_state": "SP",
+    "orders": 490,
+    "late_orders": 42,
+    "late_rate": 8.57,
+    "late_dispatch_rate": 6.12,
+    "seller_days": 3.15,
+    "late_low_rated": 24,
+    "avg_review_score": 4.1
+   },
+   {
+    "seller_id": "a1043bafd471dff536d0c462352beb48",
+    "seller_state": "MG",
+    "orders": 694,
+    "late_orders": 35,
+    "late_rate": 5.04,
+    "late_dispatch_rate": 0.72,
+    "seller_days": 1.57,
+    "late_low_rated": 24,
+    "avg_review_score": 4.29
+   },
+   {
+    "seller_id": "218d46b86c1881d022bce9c68a7d4b15",
+    "seller_state": "SP",
+    "orders": 371,
+    "late_orders": 33,
+    "late_rate": 8.89,
+    "late_dispatch_rate": 4.04,
+    "seller_days": 1.65,
+    "late_low_rated": 23,
+    "avg_review_score": 4.21
+   },
+   {
+    "seller_id": "1900267e848ceeba8fa32d80c1a5f5a8",
+    "seller_state": "SP",
+    "orders": 359,
+    "late_orders": 33,
+    "late_rate": 9.19,
+    "late_dispatch_rate": 5.57,
+    "seller_days": 1.96,
+    "late_low_rated": 22,
+    "avg_review_score": 3.97
+   },
+   {
+    "seller_id": "16090f2ca825584b5a147ab24aa30c86",
+    "seller_state": "SP",
+    "orders": 397,
+    "late_orders": 32,
+    "late_rate": 8.06,
+    "late_dispatch_rate": 5.29,
+    "seller_days": 1.49,
+    "late_low_rated": 21,
+    "avg_review_score": 4.09
+   },
+   {
+    "seller_id": "77530e9772f57a62c906e1c21538ab82",
+    "seller_state": "PR",
+    "orders": 297,
+    "late_orders": 29,
+    "late_rate": 9.76,
+    "late_dispatch_rate": 1.68,
+    "seller_days": 2.01,
+    "late_low_rated": 21,
+    "avg_review_score": 4.21
+   },
+   {
+    "seller_id": "8581055ce74af1daba164fdbd55a40de",
+    "seller_state": "SP",
+    "orders": 375,
+    "late_orders": 31,
+    "late_rate": 8.27,
+    "late_dispatch_rate": 5.07,
+    "seller_days": 2.76,
+    "late_low_rated": 21,
+    "avg_review_score": 4.32
+   },
+   {
+    "seller_id": "c3867b4666c7d76867627c2f7fb22e21",
+    "seller_state": "SP",
+    "orders": 221,
+    "late_orders": 25,
+    "late_rate": 11.31,
+    "late_dispatch_rate": 4.52,
+    "seller_days": 2.6,
+    "late_low_rated": 21,
+    "avg_review_score": 4.1
+   },
+   {
+    "seller_id": "70a12e78e608ac31179aea7f8422044b",
+    "seller_state": "SP",
+    "orders": 307,
+    "late_orders": 29,
+    "late_rate": 9.45,
+    "late_dispatch_rate": 17.26,
+    "seller_days": 3.59,
+    "late_low_rated": 20,
+    "avg_review_score": 3.8
+   },
+   {
+    "seller_id": "e9779976487b77c6d4ac45f75ec7afe9",
+    "seller_state": "SP",
+    "orders": 631,
+    "late_orders": 39,
+    "late_rate": 6.18,
+    "late_dispatch_rate": 6.5,
+    "seller_days": 2.26,
+    "late_low_rated": 20,
+    "avg_review_score": 4.29
+   },
+   {
+    "seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+    "seller_state": "RJ",
+    "orders": 499,
+    "late_orders": 29,
+    "late_rate": 5.81,
+    "late_dispatch_rate": 10.42,
+    "seller_days": 2.85,
+    "late_low_rated": 19,
+    "avg_review_score": 4.3
+   },
+   {
+    "seller_id": "54965bbe3e4f07ae045b90b0b8541f52",
+    "seller_state": "PR",
+    "orders": 72,
+    "late_orders": 22,
+    "late_rate": 30.56,
+    "late_dispatch_rate": 54.17,
+    "seller_days": 15.52,
+    "late_low_rated": 19,
+    "avg_review_score": 3.18
+   },
+   {
+    "seller_id": "7aa4334be125fcdd2ba64b3180029f14",
+    "seller_state": "SP",
+    "orders": 211,
+    "late_orders": 25,
+    "late_rate": 11.85,
+    "late_dispatch_rate": 36.49,
+    "seller_days": 5.01,
+    "late_low_rated": 19,
+    "avg_review_score": 4.14
+   },
+   {
+    "seller_id": "4e922959ae960d389249c378d1c939f5",
+    "seller_state": "SP",
+    "orders": 411,
+    "late_orders": 37,
+    "late_rate": 9.0,
+    "late_dispatch_rate": 10.95,
+    "seller_days": 3.47,
+    "late_low_rated": 18,
+    "avg_review_score": 3.97
+   },
+   {
+    "seller_id": "897060da8b9a21f655304d50fd935913",
+    "seller_state": "SP",
+    "orders": 298,
+    "late_orders": 32,
+    "late_rate": 10.74,
+    "late_dispatch_rate": 6.71,
+    "seller_days": 2.78,
+    "late_low_rated": 18,
+    "avg_review_score": 3.74
+   },
+   {
+    "seller_id": "a49928bcdf77c55c6d6e05e09a9b4ca5",
+    "seller_state": "SP",
+    "orders": 93,
+    "late_orders": 21,
+    "late_rate": 22.58,
+    "late_dispatch_rate": 56.99,
+    "seller_days": 7.02,
+    "late_low_rated": 18,
+    "avg_review_score": 3.09
+   },
+   {
+    "seller_id": "c826c40d7b19f62a09e2d7c5e7295ee2",
+    "seller_state": "SP",
+    "orders": 344,
+    "late_orders": 26,
+    "late_rate": 7.56,
+    "late_dispatch_rate": 6.69,
+    "seller_days": 2.35,
+    "late_low_rated": 18,
+    "avg_review_score": 4.14
+   },
+   {
+    "seller_id": "f8db351d8c4c4c22c6835c19a46f01b0",
+    "seller_state": "SP",
+    "orders": 646,
+    "late_orders": 28,
+    "late_rate": 4.33,
+    "late_dispatch_rate": 1.86,
+    "seller_days": 1.29,
+    "late_low_rated": 17,
+    "avg_review_score": 4.29
+   },
+   {
+    "seller_id": "128639473a139ac0f3e5f5ade55873a5",
+    "seller_state": "PR",
+    "orders": 520,
+    "late_orders": 22,
+    "late_rate": 4.23,
+    "late_dispatch_rate": 8.85,
+    "seller_days": 2.53,
+    "late_low_rated": 16,
+    "avg_review_score": 4.23
+   },
+   {
+    "seller_id": "1ca7077d890b907f89be8c954a02686a",
+    "seller_state": "SP",
+    "orders": 106,
+    "late_orders": 18,
+    "late_rate": 16.98,
+    "late_dispatch_rate": 51.89,
+    "seller_days": 5.38,
+    "late_low_rated": 16,
+    "avg_review_score": 2.39
+   },
+   {
+    "seller_id": "2138ccb85b11a4ec1e37afbd1c8eda1f",
+    "seller_state": "SP",
+    "orders": 374,
+    "late_orders": 18,
+    "late_rate": 4.81,
+    "late_dispatch_rate": 4.55,
+    "seller_days": 2.21,
+    "late_low_rated": 16,
+    "avg_review_score": 3.99
+   },
+   {
+    "seller_id": "634964b17796e64304cadf1ad3050fb7",
+    "seller_state": "RJ",
+    "orders": 257,
+    "late_orders": 25,
+    "late_rate": 9.73,
+    "late_dispatch_rate": 10.51,
+    "seller_days": 3.14,
+    "late_low_rated": 16,
+    "avg_review_score": 4.12
+   },
+   {
+    "seller_id": "f7ba60f8c3f99e7ee4042fdef03b70c4",
+    "seller_state": "SP",
+    "orders": 213,
+    "late_orders": 30,
+    "late_rate": 14.08,
+    "late_dispatch_rate": 0.94,
+    "seller_days": 2.12,
+    "late_low_rated": 16,
+    "avg_review_score": 4.26
+   },
+   {
+    "seller_id": "53e4c6e0f4312d4d2107a8c9cddf45cd",
+    "seller_state": "SP",
+    "orders": 444,
+    "late_orders": 22,
+    "late_rate": 4.95,
+    "late_dispatch_rate": 21.17,
+    "seller_days": 3.6,
+    "late_low_rated": 15,
+    "avg_review_score": 4.14
+   },
+   {
+    "seller_id": "ef506c96320abeedfb894c34db06f478",
+    "seller_state": "SP",
+    "orders": 309,
+    "late_orders": 25,
+    "late_rate": 8.09,
+    "late_dispatch_rate": 8.41,
+    "seller_days": 2.96,
+    "late_low_rated": 15,
+    "avg_review_score": 3.98
+   },
+   {
+    "seller_id": "fe2032dab1a61af8794248c8196565c9",
+    "seller_state": "SP",
+    "orders": 288,
+    "late_orders": 26,
+    "late_rate": 9.03,
+    "late_dispatch_rate": 6.6,
+    "seller_days": 1.7,
+    "late_low_rated": 15,
+    "avg_review_score": 4.42
+   },
+   {
+    "seller_id": "2eb70248d66e0e3ef83659f71b244378",
+    "seller_state": "SP",
+    "orders": 185,
+    "late_orders": 21,
+    "late_rate": 11.35,
+    "late_dispatch_rate": 32.43,
+    "seller_days": 10.88,
+    "late_low_rated": 14,
+    "avg_review_score": 2.78
+   },
+   {
+    "seller_id": "7ddcbb64b5bc1ef36ca8c151f6ec77df",
+    "seller_state": "SP",
+    "orders": 324,
+    "late_orders": 27,
+    "late_rate": 8.33,
+    "late_dispatch_rate": 0.93,
+    "seller_days": 2.04,
+    "late_low_rated": 14,
+    "avg_review_score": 4.03
+   },
+   {
+    "seller_id": "d2374cbcbb3ca4ab1086534108cc3ab7",
+    "seller_state": "SP",
+    "orders": 489,
+    "late_orders": 27,
+    "late_rate": 5.52,
+    "late_dispatch_rate": 10.02,
+    "seller_days": 4.31,
+    "late_low_rated": 14,
+    "avg_review_score": 3.86
+   },
+   {
+    "seller_id": "431af27f296bc6519d890aa5a05fdb11",
+    "seller_state": "SP",
+    "orders": 114,
+    "late_orders": 16,
+    "late_rate": 14.04,
+    "late_dispatch_rate": 26.32,
+    "seller_days": 4.45,
+    "late_low_rated": 13,
+    "avg_review_score": 3.84
+   },
+   {
+    "seller_id": "4c2b230173bb36f9b240f2b8ac11786e",
+    "seller_state": "SP",
+    "orders": 253,
+    "late_orders": 24,
+    "late_rate": 9.49,
+    "late_dispatch_rate": 32.41,
+    "seller_days": 4.83,
+    "late_low_rated": 13,
+    "avg_review_score": 3.99
+   },
+   {
+    "seller_id": "7142540dd4c91e2237acb7e911c4eba2",
+    "seller_state": "SP",
+    "orders": 311,
+    "late_orders": 23,
+    "late_rate": 7.4,
+    "late_dispatch_rate": 6.11,
+    "seller_days": 3.47,
+    "late_low_rated": 13,
+    "avg_review_score": 4.07
+   },
+   {
+    "seller_id": "8f2ce03f928b567e3d56181ae20ae952",
+    "seller_state": "SP",
+    "orders": 151,
+    "late_orders": 19,
+    "late_rate": 12.58,
+    "late_dispatch_rate": 5.3,
+    "seller_days": 3.11,
+    "late_low_rated": 13,
+    "avg_review_score": 4.15
+   },
+   {
+    "seller_id": "2c9e548be18521d1c43cde1c582c6de8",
+    "seller_state": "SP",
+    "orders": 123,
+    "late_orders": 19,
+    "late_rate": 15.45,
+    "late_dispatch_rate": 2.44,
+    "seller_days": 1.6,
+    "late_low_rated": 12,
+    "avg_review_score": 4.12
+   },
+   {
+    "seller_id": "522620dcb18a6b31cd7bdf73665113a9",
+    "seller_state": "PR",
+    "orders": 170,
+    "late_orders": 15,
+    "late_rate": 8.82,
+    "late_dispatch_rate": 5.29,
+    "seller_days": 2.41,
+    "late_low_rated": 12,
+    "avg_review_score": 3.92
+   },
+   {
+    "seller_id": "5dceca129747e92ff8ef7a997dc4f8ca",
+    "seller_state": "SP",
+    "orders": 317,
+    "late_orders": 18,
+    "late_rate": 5.68,
+    "late_dispatch_rate": 4.1,
+    "seller_days": 1.98,
+    "late_low_rated": 12,
+    "avg_review_score": 4.03
+   },
+   {
+    "seller_id": "7040e82f899a04d1b434b795a43b4617",
+    "seller_state": "SP",
+    "orders": 203,
+    "late_orders": 16,
+    "late_rate": 7.88,
+    "late_dispatch_rate": 4.93,
+    "seller_days": 1.96,
+    "late_low_rated": 12,
+    "avg_review_score": 3.64
+   },
+   {
+    "seller_id": "7ad32824caee82087b3e2e5f33b1bf32",
+    "seller_state": "SP",
+    "orders": 140,
+    "late_orders": 19,
+    "late_rate": 13.57,
+    "late_dispatch_rate": 3.57,
+    "seller_days": 1.62,
+    "late_low_rated": 12,
+    "avg_review_score": 3.93
+   },
+   {
+    "seller_id": "b2479f944e1b90cf8a5de1bbfde284d6",
+    "seller_state": "SP",
+    "orders": 98,
+    "late_orders": 12,
+    "late_rate": 12.24,
+    "late_dispatch_rate": 12.24,
+    "seller_days": 2.51,
+    "late_low_rated": 12,
+    "avg_review_score": 3.45
+   },
+   {
+    "seller_id": "b2ba3715d723d245138f291a6fe42594",
+    "seller_state": "SP",
+    "orders": 320,
+    "late_orders": 22,
+    "late_rate": 6.88,
+    "late_dispatch_rate": 24.06,
+    "seller_days": 5.12,
+    "late_low_rated": 12,
+    "avg_review_score": 4.23
+   },
+   {
+    "seller_id": "ccc4bbb5f32a6ab2b7066a4130f114e3",
+    "seller_state": "PR",
+    "orders": 181,
+    "late_orders": 12,
+    "late_rate": 6.63,
+    "late_dispatch_rate": 4.97,
+    "seller_days": 2.89,
+    "late_low_rated": 12,
+    "avg_review_score": 4.36
+   },
+   {
+    "seller_id": "cd68562d3f44870c08922d380acae552",
+    "seller_state": "SP",
+    "orders": 122,
+    "late_orders": 19,
+    "late_rate": 15.57,
+    "late_dispatch_rate": 14.75,
+    "seller_days": 3.32,
+    "late_low_rated": 12,
+    "avg_review_score": 4.02
+   },
+   {
+    "seller_id": "d91fb3b7d041e83b64a00a3edfb37e4f",
+    "seller_state": "SP",
+    "orders": 524,
+    "late_orders": 20,
+    "late_rate": 3.82,
+    "late_dispatch_rate": 9.92,
+    "seller_days": 2.81,
+    "late_low_rated": 11,
+    "avg_review_score": 4.14
+   },
+   {
+    "seller_id": "0dd184061fb0eaa7ca37932c68ab91c5",
+    "seller_state": "SP",
+    "orders": 156,
+    "late_orders": 17,
+    "late_rate": 10.9,
+    "late_dispatch_rate": 9.62,
+    "seller_days": 2.7,
+    "late_low_rated": 10,
+    "avg_review_score": 4.06
+   },
+   {
+    "seller_id": "1554a68530182680ad5c8b042c3ab563",
+    "seller_state": "MG",
+    "orders": 242,
+    "late_orders": 15,
+    "late_rate": 6.2,
+    "late_dispatch_rate": 2.07,
+    "seller_days": 2.12,
+    "late_low_rated": 10,
+    "avg_review_score": 4.37
+   },
+   {
+    "seller_id": "17e34d8224d27a541263c4c64b11a56b",
+    "seller_state": "SP",
+    "orders": 246,
+    "late_orders": 19,
+    "late_rate": 7.72,
+    "late_dispatch_rate": 8.94,
+    "seller_days": 2.7,
+    "late_low_rated": 10,
+    "avg_review_score": 4.26
+   },
+   {
+    "seller_id": "2e90cb1677d35cfe24eef47d441b7c87",
+    "seller_state": "SP",
+    "orders": 126,
+    "late_orders": 16,
+    "late_rate": 12.7,
+    "late_dispatch_rate": 5.56,
+    "seller_days": 1.93,
+    "late_low_rated": 10,
+    "avg_review_score": 4.11
+   },
+   {
+    "seller_id": "37515688008a7a40ac93e3b2e4ab203f",
+    "seller_state": "SP",
+    "orders": 221,
+    "late_orders": 18,
+    "late_rate": 8.14,
+    "late_dispatch_rate": 35.75,
+    "seller_days": 4.64,
+    "late_low_rated": 10,
+    "avg_review_score": 4.13
+   },
+   {
+    "seller_id": "712e6ed8aa4aa1fa65dab41fed5737e4",
+    "seller_state": "SC",
+    "orders": 77,
+    "late_orders": 16,
+    "late_rate": 20.78,
+    "late_dispatch_rate": 19.48,
+    "seller_days": 7.4,
+    "late_low_rated": 10,
+    "avg_review_score": 3.39
+   },
+   {
+    "seller_id": "7e1fb0a3ebfb01ffb3a7dae98bf3238d",
+    "seller_state": "SP",
+    "orders": 154,
+    "late_orders": 18,
+    "late_rate": 11.69,
+    "late_dispatch_rate": 1.3,
+    "seller_days": 1.22,
+    "late_low_rated": 10,
+    "avg_review_score": 4.18
+   },
+   {
+    "seller_id": "8b28d096634035667e8263d57ba3368c",
+    "seller_state": "SP",
+    "orders": 135,
+    "late_orders": 15,
+    "late_rate": 11.11,
+    "late_dispatch_rate": 5.93,
+    "seller_days": 2.56,
+    "late_low_rated": 10,
+    "avg_review_score": 4.06
+   },
+   {
+    "seller_id": "9f505651f4a6abe901a56cdc21508025",
+    "seller_state": "SP",
+    "orders": 390,
+    "late_orders": 16,
+    "late_rate": 4.1,
+    "late_dispatch_rate": 0.51,
+    "seller_days": 0.98,
+    "late_low_rated": 10,
+    "avg_review_score": 4.38
+   },
+   {
+    "seller_id": "bbad7e518d7af88a0897397ffdca1979",
+    "seller_state": "SP",
+    "orders": 64,
+    "late_orders": 11,
+    "late_rate": 17.19,
+    "late_dispatch_rate": 39.06,
+    "seller_days": 4.79,
+    "late_low_rated": 10,
+    "avg_review_score": 3.32
+   },
+   {
+    "seller_id": "dc4a0fc896dc34b0d5bfec8438291c80",
+    "seller_state": "SP",
+    "orders": 211,
+    "late_orders": 14,
+    "late_rate": 6.64,
+    "late_dispatch_rate": 6.16,
+    "seller_days": 3.78,
+    "late_low_rated": 10,
+    "avg_review_score": 3.87
+   },
+   {
+    "seller_id": "de23c3b98a88888289c6f5cc1209054a",
+    "seller_state": "SP",
+    "orders": 157,
+    "late_orders": 12,
+    "late_rate": 7.64,
+    "late_dispatch_rate": 2.55,
+    "seller_days": 2.26,
+    "late_low_rated": 10,
+    "avg_review_score": 4.31
+   },
+   {
+    "seller_id": "fa40cc5b934574b62717c68f3d678b6d",
+    "seller_state": "SP",
+    "orders": 299,
+    "late_orders": 16,
+    "late_rate": 5.35,
+    "late_dispatch_rate": 5.02,
+    "seller_days": 2.47,
+    "late_low_rated": 10,
+    "avg_review_score": 4.48
+   },
+   {
+    "seller_id": "11bfa66332777660bd0640ee84d47006",
+    "seller_state": "SP",
+    "orders": 76,
+    "late_orders": 11,
+    "late_rate": 14.47,
+    "late_dispatch_rate": 3.95,
+    "seller_days": 2.1,
+    "late_low_rated": 9,
+    "avg_review_score": 3.92
+   },
+   {
+    "seller_id": "440dd6ab244315c632130ecfb63827b1",
+    "seller_state": "SP",
+    "orders": 90,
+    "late_orders": 12,
+    "late_rate": 13.33,
+    "late_dispatch_rate": 10.0,
+    "seller_days": 2.62,
+    "late_low_rated": 9,
+    "avg_review_score": 3.92
+   },
+   {
+    "seller_id": "59b22a78efb79a4797979612b885db36",
+    "seller_state": "MG",
+    "orders": 123,
+    "late_orders": 14,
+    "late_rate": 11.38,
+    "late_dispatch_rate": 4.88,
+    "seller_days": 1.78,
+    "late_low_rated": 9,
+    "avg_review_score": 4.0
+   },
+   {
+    "seller_id": "6fd52c528dcb38be2eea044946b811f8",
+    "seller_state": "SP",
+    "orders": 67,
+    "late_orders": 9,
+    "late_rate": 13.43,
+    "late_dispatch_rate": 28.36,
+    "seller_days": 13.86,
+    "late_low_rated": 9,
+    "avg_review_score": 3.39
+   },
+   {
+    "seller_id": "7e93a43ef30c4f03f38b393420bc753a",
+    "seller_state": "SP",
+    "orders": 315,
+    "late_orders": 15,
+    "late_rate": 4.76,
+    "late_dispatch_rate": 7.94,
+    "seller_days": 2.47,
+    "late_low_rated": 9,
+    "avg_review_score": 4.39
+   },
+   {
+    "seller_id": "92eb0f42c21942b6552362b9b114707d",
+    "seller_state": "SP",
+    "orders": 328,
+    "late_orders": 16,
+    "late_rate": 4.88,
+    "late_dispatch_rate": 26.22,
+    "seller_days": 5.1,
+    "late_low_rated": 9,
+    "avg_review_score": 4.04
+   },
+   {
+    "seller_id": "adbc26658d6c7b4b6219f9d934598091",
+    "seller_state": "PR",
+    "orders": 86,
+    "late_orders": 12,
+    "late_rate": 13.95,
+    "late_dispatch_rate": 24.42,
+    "seller_days": 3.19,
+    "late_low_rated": 9,
+    "avg_review_score": 4.12
+   },
+   {
+    "seller_id": "beadbee30901a7f61d031b6b686095ad",
+    "seller_state": "SP",
+    "orders": 63,
+    "late_orders": 15,
+    "late_rate": 23.81,
+    "late_dispatch_rate": 28.57,
+    "seller_days": 7.21,
+    "late_low_rated": 9,
+    "avg_review_score": 3.94
+   },
+   {
+    "seller_id": "d20b021d3efdf267a402c402a48ea64b",
+    "seller_state": "SP",
+    "orders": 73,
+    "late_orders": 14,
+    "late_rate": 19.18,
+    "late_dispatch_rate": 20.55,
+    "seller_days": 3.86,
+    "late_low_rated": 9,
+    "avg_review_score": 3.88
+   },
+   {
+    "seller_id": "dd7ddc04e1b6c2c614352b383efe2d36",
+    "seller_state": "SP",
+    "orders": 114,
+    "late_orders": 15,
+    "late_rate": 13.16,
+    "late_dispatch_rate": 37.72,
+    "seller_days": 6.92,
+    "late_low_rated": 9,
+    "avg_review_score": 3.92
+   },
+   {
+    "seller_id": "f3da5b2ff499efb8d4a6d371d175d7dd",
+    "seller_state": "SP",
+    "orders": 75,
+    "late_orders": 9,
+    "late_rate": 12.0,
+    "late_dispatch_rate": 6.67,
+    "seller_days": 2.13,
+    "late_low_rated": 9,
+    "avg_review_score": 3.89
+   },
+   {
+    "seller_id": "2e1c9f22be269ef4643f826c9e650a52",
+    "seller_state": "SP",
+    "orders": 159,
+    "late_orders": 10,
+    "late_rate": 6.29,
+    "late_dispatch_rate": 3.14,
+    "seller_days": 1.87,
+    "late_low_rated": 8,
+    "avg_review_score": 4.28
+   },
+   {
+    "seller_id": "4d6d651bd7684af3fffabd5f08d12e5a",
+    "seller_state": "SP",
+    "orders": 357,
+    "late_orders": 14,
+    "late_rate": 3.92,
+    "late_dispatch_rate": 11.2,
+    "seller_days": 3.62,
+    "late_low_rated": 8,
+    "avg_review_score": 4.26
+   },
+   {
+    "seller_id": "54a1852d1b8f10312c55e906355666ee",
+    "seller_state": "SP",
+    "orders": 197,
+    "late_orders": 15,
+    "late_rate": 7.61,
+    "late_dispatch_rate": 2.54,
+    "seller_days": 1.4,
+    "late_low_rated": 8,
+    "avg_review_score": 4.37
+   },
+   {
+    "seller_id": "6973a06f484aacf400ece213dbf3d946",
+    "seller_state": "SP",
+    "orders": 77,
+    "late_orders": 13,
+    "late_rate": 16.88,
+    "late_dispatch_rate": 29.87,
+    "seller_days": 6.34,
+    "late_low_rated": 8,
+    "avg_review_score": 3.82
+   },
+   {
+    "seller_id": "85d9eb9ddc5d00ca9336a2219c97bb13",
+    "seller_state": "MG",
+    "orders": 497,
+    "late_orders": 11,
+    "late_rate": 2.21,
+    "late_dispatch_rate": 13.28,
+    "seller_days": 6.63,
+    "late_low_rated": 8,
+    "avg_review_score": 4.23
+   },
+   {
+    "seller_id": "a416b6a846a11724393025641d4edd5e",
+    "seller_state": "SP",
+    "orders": 157,
+    "late_orders": 17,
+    "late_rate": 10.83,
+    "late_dispatch_rate": 12.1,
+    "seller_days": 3.01,
+    "late_low_rated": 8,
+    "avg_review_score": 4.22
+   },
+   {
+    "seller_id": "b33e7c55446eabf8fe1a42d037ac7d6d",
+    "seller_state": "SP",
+    "orders": 146,
+    "late_orders": 17,
+    "late_rate": 11.64,
+    "late_dispatch_rate": 0.68,
+    "seller_days": 2.13,
+    "late_low_rated": 8,
+    "avg_review_score": 4.22
+   },
+   {
+    "seller_id": "cbd996ad3c1b7dc71fd0e5f5df9087e2",
+    "seller_state": "SP",
+    "orders": 159,
+    "late_orders": 13,
+    "late_rate": 8.18,
+    "late_dispatch_rate": 3.14,
+    "seller_days": 1.72,
+    "late_low_rated": 8,
+    "avg_review_score": 4.21
+   },
+   {
+    "seller_id": "d1c281d3ae149232351cd8c8cc885f0d",
+    "seller_state": "SP",
+    "orders": 192,
+    "late_orders": 14,
+    "late_rate": 7.29,
+    "late_dispatch_rate": 2.6,
+    "seller_days": 1.7,
+    "late_low_rated": 8,
+    "avg_review_score": 3.94
+   },
+   {
+    "seller_id": "f262cbc1c910c83959f849465454ddd3",
+    "seller_state": "SP",
+    "orders": 188,
+    "late_orders": 14,
+    "late_rate": 7.45,
+    "late_dispatch_rate": 1.6,
+    "seller_days": 1.3,
+    "late_low_rated": 8,
+    "avg_review_score": 4.18
+   },
+   {
+    "seller_id": "f457c46070d02cadd8a68551231220dd",
+    "seller_state": "PR",
+    "orders": 169,
+    "late_orders": 11,
+    "late_rate": 6.51,
+    "late_dispatch_rate": 4.14,
+    "seller_days": 2.18,
+    "late_low_rated": 8,
+    "avg_review_score": 4.08
+   },
+   {
+    "seller_id": "004c9cd9d87a3c30c522c48c4fc07416",
+    "seller_state": "SP",
+    "orders": 155,
+    "late_orders": 10,
+    "late_rate": 6.45,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.37,
+    "late_low_rated": 7,
+    "avg_review_score": 4.16
+   },
+   {
+    "seller_id": "05f51e13da97139648b8125c31e5f51b",
+    "seller_state": "MG",
+    "orders": 57,
+    "late_orders": 9,
+    "late_rate": 15.79,
+    "late_dispatch_rate": 19.3,
+    "seller_days": 4.99,
+    "late_low_rated": 7,
+    "avg_review_score": 4.23
+   },
+   {
+    "seller_id": "0be8ff43f22e456b4e0371b2245e4d01",
+    "seller_state": "SP",
+    "orders": 150,
+    "late_orders": 10,
+    "late_rate": 6.67,
+    "late_dispatch_rate": 4.67,
+    "seller_days": 2.25,
+    "late_low_rated": 7,
+    "avg_review_score": 4.09
+   },
+   {
+    "seller_id": "213b25e6f54661939f11710a6fddb871",
+    "seller_state": "SP",
+    "orders": 135,
+    "late_orders": 10,
+    "late_rate": 7.41,
+    "late_dispatch_rate": 38.52,
+    "seller_days": 8.33,
+    "late_low_rated": 7,
+    "avg_review_score": 4.09
+   },
+   {
+    "seller_id": "4830e40640734fc1c52cd21127c341d4",
+    "seller_state": "SP",
+    "orders": 197,
+    "late_orders": 10,
+    "late_rate": 5.08,
+    "late_dispatch_rate": 2.54,
+    "seller_days": 1.64,
+    "late_low_rated": 7,
+    "avg_review_score": 4.25
+   },
+   {
+    "seller_id": "6d66611d7c44cc30ce351abc49a68421",
+    "seller_state": "SP",
+    "orders": 160,
+    "late_orders": 9,
+    "late_rate": 5.63,
+    "late_dispatch_rate": 10.63,
+    "seller_days": 3.44,
+    "late_low_rated": 7,
+    "avg_review_score": 3.97
+   },
+   {
+    "seller_id": "6edacfd9f9074789dad6d62ba7950b9c",
+    "seller_state": "SP",
+    "orders": 196,
+    "late_orders": 9,
+    "late_rate": 4.59,
+    "late_dispatch_rate": 2.55,
+    "seller_days": 1.71,
+    "late_low_rated": 7,
+    "avg_review_score": 4.46
+   },
+   {
+    "seller_id": "729f06993dac8e860d4f02d7088ca48a",
+    "seller_state": "SP",
+    "orders": 91,
+    "late_orders": 9,
+    "late_rate": 9.89,
+    "late_dispatch_rate": 2.2,
+    "seller_days": 2.21,
+    "late_low_rated": 7,
+    "avg_review_score": 4.23
+   },
+   {
+    "seller_id": "7d76b645482be4a332374e8223836592",
+    "seller_state": "SP",
+    "orders": 168,
+    "late_orders": 16,
+    "late_rate": 9.52,
+    "late_dispatch_rate": 12.5,
+    "seller_days": 3.5,
+    "late_low_rated": 7,
+    "avg_review_score": 4.01
+   },
+   {
+    "seller_id": "87142160b41353c4e5fca2360caf6f92",
+    "seller_state": "RS",
+    "orders": 301,
+    "late_orders": 12,
+    "late_rate": 3.99,
+    "late_dispatch_rate": 7.31,
+    "seller_days": 2.54,
+    "late_low_rated": 7,
+    "avg_review_score": 4.42
+   },
+   {
+    "seller_id": "891071be6ba827b591264c90c2ae8a63",
+    "seller_state": "SP",
+    "orders": 82,
+    "late_orders": 12,
+    "late_rate": 14.63,
+    "late_dispatch_rate": 18.29,
+    "seller_days": 3.41,
+    "late_low_rated": 7,
+    "avg_review_score": 3.96
+   },
+   {
+    "seller_id": "8d956fec2e4337affcb520f56fd8cbfd",
+    "seller_state": "SP",
+    "orders": 208,
+    "late_orders": 13,
+    "late_rate": 6.25,
+    "late_dispatch_rate": 4.33,
+    "seller_days": 1.39,
+    "late_low_rated": 7,
+    "avg_review_score": 4.24
+   },
+   {
+    "seller_id": "8e6d7754bc7e0f22c96d255ebda59eba",
+    "seller_state": "SP",
+    "orders": 77,
+    "late_orders": 11,
+    "late_rate": 14.29,
+    "late_dispatch_rate": 38.96,
+    "seller_days": 5.13,
+    "late_low_rated": 7,
+    "avg_review_score": 3.66
+   },
+   {
+    "seller_id": "972d0f9cf61b499a4812cf0bfa3ad3c4",
+    "seller_state": "SC",
+    "orders": 75,
+    "late_orders": 9,
+    "late_rate": 12.0,
+    "late_dispatch_rate": 34.67,
+    "seller_days": 4.65,
+    "late_low_rated": 7,
+    "avg_review_score": 3.08
+   },
+   {
+    "seller_id": "b499c00f28f4b7069ff6550af8c1348a",
+    "seller_state": "SP",
+    "orders": 141,
+    "late_orders": 19,
+    "late_rate": 13.48,
+    "late_dispatch_rate": 19.15,
+    "seller_days": 3.1,
+    "late_low_rated": 7,
+    "avg_review_score": 4.26
+   },
+   {
+    "seller_id": "c31eff8334d6b3047ed34bebd4d62c36",
+    "seller_state": "SP",
+    "orders": 116,
+    "late_orders": 14,
+    "late_rate": 12.07,
+    "late_dispatch_rate": 27.59,
+    "seller_days": 5.0,
+    "late_low_rated": 7,
+    "avg_review_score": 3.9
+   },
+   {
+    "seller_id": "c70c1b0d8ca86052f45a432a38b73958",
+    "seller_state": "SP",
+    "orders": 258,
+    "late_orders": 14,
+    "late_rate": 5.43,
+    "late_dispatch_rate": 23.64,
+    "seller_days": 3.09,
+    "late_low_rated": 7,
+    "avg_review_score": 4.38
+   },
+   {
+    "seller_id": "cac4c8e7b1ca6252d8f20b2fc1a2e4af",
+    "seller_state": "SP",
+    "orders": 69,
+    "late_orders": 12,
+    "late_rate": 17.39,
+    "late_dispatch_rate": 30.43,
+    "seller_days": 5.77,
+    "late_low_rated": 7,
+    "avg_review_score": 3.66
+   },
+   {
+    "seller_id": "cfb1a033743668a192316f3c6d1d2671",
+    "seller_state": "SP",
+    "orders": 128,
+    "late_orders": 13,
+    "late_rate": 10.16,
+    "late_dispatch_rate": 12.5,
+    "seller_days": 3.63,
+    "late_low_rated": 7,
+    "avg_review_score": 4.24
+   },
+   {
+    "seller_id": "dbc22125167c298ef99da25668e1011f",
+    "seller_state": "MG",
+    "orders": 383,
+    "late_orders": 10,
+    "late_rate": 2.61,
+    "late_dispatch_rate": 1.31,
+    "seller_days": 1.11,
+    "late_low_rated": 7,
+    "avg_review_score": 4.35
+   },
+   {
+    "seller_id": "e9bc59e7b60fc3063eb2290deda4cced",
+    "seller_state": "PR",
+    "orders": 200,
+    "late_orders": 16,
+    "late_rate": 8.0,
+    "late_dispatch_rate": 27.0,
+    "seller_days": 5.07,
+    "late_low_rated": 7,
+    "avg_review_score": 4.11
+   },
+   {
+    "seller_id": "ea566164622c6b439516ab18062c42cd",
+    "seller_state": "SP",
+    "orders": 50,
+    "late_orders": 9,
+    "late_rate": 18.0,
+    "late_dispatch_rate": 8.0,
+    "seller_days": 3.64,
+    "late_low_rated": 7,
+    "avg_review_score": 3.78
+   },
+   {
+    "seller_id": "f45122a9ab94eb4f3f8953578bc0c560",
+    "seller_state": "SP",
+    "orders": 179,
+    "late_orders": 13,
+    "late_rate": 7.26,
+    "late_dispatch_rate": 0.56,
+    "seller_days": 1.2,
+    "late_low_rated": 7,
+    "avg_review_score": 4.01
+   },
+   {
+    "seller_id": "f84a00e60c73a49e7e851c9bdca3a5bb",
+    "seller_state": "RJ",
+    "orders": 87,
+    "late_orders": 9,
+    "late_rate": 10.34,
+    "late_dispatch_rate": 3.45,
+    "seller_days": 2.05,
+    "late_low_rated": 7,
+    "avg_review_score": 3.89
+   },
+   {
+    "seller_id": "f84fa566034f5e8e880a07ec624c56af",
+    "seller_state": "SP",
+    "orders": 89,
+    "late_orders": 9,
+    "late_rate": 10.11,
+    "late_dispatch_rate": 21.35,
+    "seller_days": 3.6,
+    "late_low_rated": 7,
+    "avg_review_score": 4.25
+   },
+   {
+    "seller_id": "0241d4d5d36f10f80c644447315af0bd",
+    "seller_state": "PR",
+    "orders": 224,
+    "late_orders": 11,
+    "late_rate": 4.91,
+    "late_dispatch_rate": 3.57,
+    "seller_days": 1.75,
+    "late_low_rated": 6,
+    "avg_review_score": 4.46
+   },
+   {
+    "seller_id": "0c8380b62e38e8a1e6adbeba7eb9688c",
+    "seller_state": "MG",
+    "orders": 170,
+    "late_orders": 9,
+    "late_rate": 5.29,
+    "late_dispatch_rate": 10.59,
+    "seller_days": 2.89,
+    "late_low_rated": 6,
+    "avg_review_score": 4.12
+   },
+   {
+    "seller_id": "1da3aeb70d7989d1e6d9b0e887f97c23",
+    "seller_state": "SP",
+    "orders": 254,
+    "late_orders": 12,
+    "late_rate": 4.72,
+    "late_dispatch_rate": 3.54,
+    "seller_days": 1.56,
+    "late_low_rated": 6,
+    "avg_review_score": 4.17
+   },
+   {
+    "seller_id": "37be5a7c751166fbc5f8ccba4119e043",
+    "seller_state": "SP",
+    "orders": 269,
+    "late_orders": 7,
+    "late_rate": 2.6,
+    "late_dispatch_rate": 3.35,
+    "seller_days": 3.0,
+    "late_low_rated": 6,
+    "avg_review_score": 4.33
+   },
+   {
+    "seller_id": "3c7c4a49ec3c6550809089c6a2ca9370",
+    "seller_state": "SP",
+    "orders": 135,
+    "late_orders": 8,
+    "late_rate": 5.93,
+    "late_dispatch_rate": 2.22,
+    "seller_days": 1.79,
+    "late_low_rated": 6,
+    "avg_review_score": 3.71
+   },
+   {
+    "seller_id": "48436dade18ac8b2bce089ec2a041202",
+    "seller_state": "SP",
+    "orders": 132,
+    "late_orders": 10,
+    "late_rate": 7.58,
+    "late_dispatch_rate": 21.21,
+    "seller_days": 4.08,
+    "late_low_rated": 6,
+    "avg_review_score": 4.14
+   },
+   {
+    "seller_id": "53243585a1d6dc2643021fd1853d8905",
+    "seller_state": "BA",
+    "orders": 348,
+    "late_orders": 12,
+    "late_rate": 3.45,
+    "late_dispatch_rate": 6.9,
+    "seller_days": 3.06,
+    "late_low_rated": 6,
+    "avg_review_score": 4.19
+   },
+   {
+    "seller_id": "5656537e588803a555b8eb41f07a944b",
+    "seller_state": "DF",
+    "orders": 169,
+    "late_orders": 9,
+    "late_rate": 5.33,
+    "late_dispatch_rate": 4.73,
+    "seller_days": 1.59,
+    "late_low_rated": 6,
+    "avg_review_score": 3.91
+   },
+   {
+    "seller_id": "6039e27294dc75811c0d8a39069f52c0",
+    "seller_state": "SP",
+    "orders": 62,
+    "late_orders": 11,
+    "late_rate": 17.74,
+    "late_dispatch_rate": 35.48,
+    "seller_days": 5.95,
+    "late_low_rated": 6,
+    "avg_review_score": 3.74
+   },
+   {
+    "seller_id": "6a8b085f816a1f75f92dbac6eb545f8f",
+    "seller_state": "SP",
+    "orders": 123,
+    "late_orders": 9,
+    "late_rate": 7.32,
+    "late_dispatch_rate": 2.44,
+    "seller_days": 2.0,
+    "late_low_rated": 6,
+    "avg_review_score": 4.17
+   },
+   {
+    "seller_id": "9b013e03b2ab786505a1d3b5c0756754",
+    "seller_state": "SP",
+    "orders": 167,
+    "late_orders": 7,
+    "late_rate": 4.19,
+    "late_dispatch_rate": 4.19,
+    "seller_days": 2.29,
+    "late_low_rated": 6,
+    "avg_review_score": 4.25
+   },
+   {
+    "seller_id": "a3a38f4affed601eb87a97788c949667",
+    "seller_state": "SC",
+    "orders": 246,
+    "late_orders": 11,
+    "late_rate": 4.47,
+    "late_dispatch_rate": 1.22,
+    "seller_days": 1.49,
+    "late_low_rated": 6,
+    "avg_review_score": 4.44
+   },
+   {
+    "seller_id": "aac29b1b99776be73c3049939652091d",
+    "seller_state": "MG",
+    "orders": 92,
+    "late_orders": 9,
+    "late_rate": 9.78,
+    "late_dispatch_rate": 6.52,
+    "seller_days": 2.85,
+    "late_low_rated": 6,
+    "avg_review_score": 4.15
+   },
+   {
+    "seller_id": "b14db04aa7881970e83ffa9426897925",
+    "seller_state": "SP",
+    "orders": 74,
+    "late_orders": 8,
+    "late_rate": 10.81,
+    "late_dispatch_rate": 33.78,
+    "seller_days": 4.66,
+    "late_low_rated": 6,
+    "avg_review_score": 3.77
+   },
+   {
+    "seller_id": "b1fc4f64df5a0e8b6913ab38803c57a9",
+    "seller_state": "RJ",
+    "orders": 99,
+    "late_orders": 12,
+    "late_rate": 12.12,
+    "late_dispatch_rate": 41.41,
+    "seller_days": 4.84,
+    "late_low_rated": 6,
+    "avg_review_score": 3.98
+   },
+   {
+    "seller_id": "b561927807645834b59ef0d16ba55a24",
+    "seller_state": "SP",
+    "orders": 82,
+    "late_orders": 12,
+    "late_rate": 14.63,
+    "late_dispatch_rate": 9.76,
+    "seller_days": 3.52,
+    "late_low_rated": 6,
+    "avg_review_score": 4.33
+   },
+   {
+    "seller_id": "bd0389da23d89b726abf911cccc54596",
+    "seller_state": "DF",
+    "orders": 86,
+    "late_orders": 6,
+    "late_rate": 6.98,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.31,
+    "late_low_rated": 6,
+    "avg_review_score": 4.21
+   },
+   {
+    "seller_id": "ceaec5548eefc6e23e6607c5435102e7",
+    "seller_state": "SP",
+    "orders": 197,
+    "late_orders": 10,
+    "late_rate": 5.08,
+    "late_dispatch_rate": 1.52,
+    "seller_days": 2.73,
+    "late_low_rated": 6,
+    "avg_review_score": 4.2
+   },
+   {
+    "seller_id": "de722cd6dad950a92b7d4f82673f8833",
+    "seller_state": "PE",
+    "orders": 335,
+    "late_orders": 12,
+    "late_rate": 3.58,
+    "late_dispatch_rate": 2.39,
+    "seller_days": 1.59,
+    "late_low_rated": 6,
+    "avg_review_score": 4.32
+   },
+   {
+    "seller_id": "ececbfcff9804a2d6b40f589df8eef2b",
+    "seller_state": "SP",
+    "orders": 95,
+    "late_orders": 9,
+    "late_rate": 9.47,
+    "late_dispatch_rate": 1.05,
+    "seller_days": 1.39,
+    "late_low_rated": 6,
+    "avg_review_score": 4.13
+   },
+   {
+    "seller_id": "edb1ef5e36e0c8cd84eb3c9b003e486d",
+    "seller_state": "RJ",
+    "orders": 163,
+    "late_orders": 12,
+    "late_rate": 7.36,
+    "late_dispatch_rate": 0.61,
+    "seller_days": 1.39,
+    "late_low_rated": 6,
+    "avg_review_score": 4.45
+   },
+   {
+    "seller_id": "f5a590cf36251cf1162ea35bef76fe84",
+    "seller_state": "SP",
+    "orders": 113,
+    "late_orders": 8,
+    "late_rate": 7.08,
+    "late_dispatch_rate": 11.5,
+    "seller_days": 2.74,
+    "late_low_rated": 6,
+    "avg_review_score": 4.27
+   },
+   {
+    "seller_id": "00ee68308b45bc5e2660cd833c3f81cc",
+    "seller_state": "SP",
+    "orders": 130,
+    "late_orders": 10,
+    "late_rate": 7.69,
+    "late_dispatch_rate": 0.77,
+    "seller_days": 1.67,
+    "late_low_rated": 5,
+    "avg_review_score": 4.33
+   },
+   {
+    "seller_id": "048c2757535328e0d7dac690ad3c0aae",
+    "seller_state": "SP",
+    "orders": 50,
+    "late_orders": 6,
+    "late_rate": 12.0,
+    "late_dispatch_rate": 2.0,
+    "seller_days": 2.42,
+    "late_low_rated": 5,
+    "avg_review_score": 4.24
+   },
+   {
+    "seller_id": "0adac9fbd9a2b63cccaac4f8756c1ca8",
+    "seller_state": "SP",
+    "orders": 103,
+    "late_orders": 6,
+    "late_rate": 5.83,
+    "late_dispatch_rate": 15.53,
+    "seller_days": 3.93,
+    "late_low_rated": 5,
+    "avg_review_score": 4.15
+   },
+   {
+    "seller_id": "0b90b6df587eb83608a64ea8b390cf07",
+    "seller_state": "PR",
+    "orders": 158,
+    "late_orders": 6,
+    "late_rate": 3.8,
+    "late_dispatch_rate": 3.16,
+    "seller_days": 2.37,
+    "late_low_rated": 5,
+    "avg_review_score": 4.07
+   },
+   {
+    "seller_id": "18a349e75d307f4b4cc646a691ed4216",
+    "seller_state": "SP",
+    "orders": 107,
+    "late_orders": 6,
+    "late_rate": 5.61,
+    "late_dispatch_rate": 4.67,
+    "seller_days": 3.39,
+    "late_low_rated": 5,
+    "avg_review_score": 3.65
+   },
+   {
+    "seller_id": "1eade46fba20122dc4aefb379f8c636b",
+    "seller_state": "SP",
+    "orders": 58,
+    "late_orders": 7,
+    "late_rate": 12.07,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.72,
+    "late_low_rated": 5,
+    "avg_review_score": 4.43
+   },
+   {
+    "seller_id": "23613d49c3ac2bd302259e55c06c050c",
+    "seller_state": "SP",
+    "orders": 62,
+    "late_orders": 6,
+    "late_rate": 9.68,
+    "late_dispatch_rate": 43.55,
+    "seller_days": 5.1,
+    "late_low_rated": 5,
+    "avg_review_score": 4.0
+   },
+   {
+    "seller_id": "2528513dd95219a6013d4d05176e391a",
+    "seller_state": "SP",
+    "orders": 147,
+    "late_orders": 6,
+    "late_rate": 4.08,
+    "late_dispatch_rate": 11.56,
+    "seller_days": 2.19,
+    "late_low_rated": 5,
+    "avg_review_score": 4.14
+   },
+   {
+    "seller_id": "42b729f859728f5079499127a9c2ef37",
+    "seller_state": "SP",
+    "orders": 101,
+    "late_orders": 8,
+    "late_rate": 7.92,
+    "late_dispatch_rate": 10.89,
+    "seller_days": 3.02,
+    "late_low_rated": 5,
+    "avg_review_score": 4.51
+   },
+   {
+    "seller_id": "562fc2f2c2863ab7e79a9e4388a58a14",
+    "seller_state": "SP",
+    "orders": 248,
+    "late_orders": 8,
+    "late_rate": 3.23,
+    "late_dispatch_rate": 2.82,
+    "seller_days": 1.53,
+    "late_low_rated": 5,
+    "avg_review_score": 4.26
+   },
+   {
+    "seller_id": "5d0363b33554b373851fc1622e4d5f3c",
+    "seller_state": "SP",
+    "orders": 90,
+    "late_orders": 7,
+    "late_rate": 7.78,
+    "late_dispatch_rate": 10.0,
+    "seller_days": 3.69,
+    "late_low_rated": 5,
+    "avg_review_score": 4.13
+   },
+   {
+    "seller_id": "669ae81880e08f269a64487cfb287169",
+    "seller_state": "SC",
+    "orders": 159,
+    "late_orders": 7,
+    "late_rate": 4.4,
+    "late_dispatch_rate": 1.89,
+    "seller_days": 1.48,
+    "late_low_rated": 5,
+    "avg_review_score": 4.3
+   },
+   {
+    "seller_id": "76d5af76d0271110f9af36c92573f765",
+    "seller_state": "SP",
+    "orders": 125,
+    "late_orders": 12,
+    "late_rate": 9.6,
+    "late_dispatch_rate": 13.6,
+    "seller_days": 2.87,
+    "late_low_rated": 5,
+    "avg_review_score": 4.18
+   },
+   {
+    "seller_id": "8444e55c1f13cd5c179851e5ca5ebd00",
+    "seller_state": "MG",
+    "orders": 90,
+    "late_orders": 6,
+    "late_rate": 6.67,
+    "late_dispatch_rate": 24.44,
+    "seller_days": 10.8,
+    "late_low_rated": 5,
+    "avg_review_score": 3.37
+   },
+   {
+    "seller_id": "850f4f8af5ea87287ac68de36e29107f",
+    "seller_state": "SP",
+    "orders": 182,
+    "late_orders": 9,
+    "late_rate": 4.95,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.04,
+    "late_low_rated": 5,
+    "avg_review_score": 4.34
+   },
+   {
+    "seller_id": "99eaacc9e6046db1c82b163c5f84869f",
+    "seller_state": "SP",
+    "orders": 63,
+    "late_orders": 7,
+    "late_rate": 11.11,
+    "late_dispatch_rate": 14.29,
+    "seller_days": 3.2,
+    "late_low_rated": 5,
+    "avg_review_score": 4.0
+   },
+   {
+    "seller_id": "9c0e69c7bf2619675bbadf47b43f655a",
+    "seller_state": "SP",
+    "orders": 137,
+    "late_orders": 13,
+    "late_rate": 9.49,
+    "late_dispatch_rate": 24.82,
+    "seller_days": 4.79,
+    "late_low_rated": 5,
+    "avg_review_score": 4.28
+   },
+   {
+    "seller_id": "a3e9a2c700480d9bb01fba070ba80a0e",
+    "seller_state": "SP",
+    "orders": 118,
+    "late_orders": 11,
+    "late_rate": 9.32,
+    "late_dispatch_rate": 8.47,
+    "seller_days": 2.5,
+    "late_low_rated": 5,
+    "avg_review_score": 4.07
+   },
+   {
+    "seller_id": "a420f60ff1aa9acc80d0e42959f2b313",
+    "seller_state": "SP",
+    "orders": 66,
+    "late_orders": 5,
+    "late_rate": 7.58,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.28,
+    "late_low_rated": 5,
+    "avg_review_score": 4.0
+   },
+   {
+    "seller_id": "a673821011d0cec28146ea42f5ab767f",
+    "seller_state": "SP",
+    "orders": 116,
+    "late_orders": 13,
+    "late_rate": 11.21,
+    "late_dispatch_rate": 18.1,
+    "seller_days": 4.03,
+    "late_low_rated": 5,
+    "avg_review_score": 4.11
+   },
+   {
+    "seller_id": "a6fe7de3d16f6149ffe280349a8535a0",
+    "seller_state": "SP",
+    "orders": 50,
+    "late_orders": 6,
+    "late_rate": 12.0,
+    "late_dispatch_rate": 22.0,
+    "seller_days": 3.72,
+    "late_low_rated": 5,
+    "avg_review_score": 4.04
+   },
+   {
+    "seller_id": "aafe36600ce604f205b86b5084d3d767",
+    "seller_state": "SC",
+    "orders": 127,
+    "late_orders": 5,
+    "late_rate": 3.94,
+    "late_dispatch_rate": 4.72,
+    "seller_days": 1.61,
+    "late_low_rated": 5,
+    "avg_review_score": 4.4
+   },
+   {
+    "seller_id": "b17b679f4f5ce2e03ce6968c62648246",
+    "seller_state": "SP",
+    "orders": 50,
+    "late_orders": 8,
+    "late_rate": 16.0,
+    "late_dispatch_rate": 18.0,
+    "seller_days": 3.95,
+    "late_low_rated": 5,
+    "avg_review_score": 3.98
+   },
+   {
+    "seller_id": "ba143b05f0110f0dc71ad71b4466ce92",
+    "seller_state": "SP",
+    "orders": 82,
+    "late_orders": 10,
+    "late_rate": 12.2,
+    "late_dispatch_rate": 7.32,
+    "seller_days": 2.53,
+    "late_low_rated": 5,
+    "avg_review_score": 4.49
+   },
+   {
+    "seller_id": "bfd27a966d91cfaafdb25d076585f0da",
+    "seller_state": "SP",
+    "orders": 114,
+    "late_orders": 6,
+    "late_rate": 5.26,
+    "late_dispatch_rate": 0.88,
+    "seller_days": 2.07,
+    "late_low_rated": 5,
+    "avg_review_score": 4.32
+   },
+   {
+    "seller_id": "c003204e1ab016dfa150abc119207b24",
+    "seller_state": "SP",
+    "orders": 194,
+    "late_orders": 10,
+    "late_rate": 5.15,
+    "late_dispatch_rate": 1.03,
+    "seller_days": 1.21,
+    "late_low_rated": 5,
+    "avg_review_score": 4.48
+   },
+   {
+    "seller_id": "c9c7905cffc4ef9ff9f113554423e671",
+    "seller_state": "SP",
+    "orders": 125,
+    "late_orders": 10,
+    "late_rate": 8.0,
+    "late_dispatch_rate": 4.8,
+    "seller_days": 1.68,
+    "late_low_rated": 5,
+    "avg_review_score": 4.15
+   },
+   {
+    "seller_id": "ce248b21cb2adc36282ede306b7660e5",
+    "seller_state": "SC",
+    "orders": 60,
+    "late_orders": 5,
+    "late_rate": 8.33,
+    "late_dispatch_rate": 3.33,
+    "seller_days": 1.7,
+    "late_low_rated": 5,
+    "avg_review_score": 4.28
+   },
+   {
+    "seller_id": "e59aa562b9f8076dd550fcddf0e73491",
+    "seller_state": "PR",
+    "orders": 69,
+    "late_orders": 6,
+    "late_rate": 8.7,
+    "late_dispatch_rate": 5.8,
+    "seller_days": 1.98,
+    "late_low_rated": 5,
+    "avg_review_score": 4.26
+   },
+   {
+    "seller_id": "e9d99831abad74458942f21e16f33f92",
+    "seller_state": "SP",
+    "orders": 129,
+    "late_orders": 13,
+    "late_rate": 10.08,
+    "late_dispatch_rate": 12.4,
+    "seller_days": 3.44,
+    "late_low_rated": 5,
+    "avg_review_score": 3.95
+   },
+   {
+    "seller_id": "fd386aa7bed2af3c7035c65506c9b4a3",
+    "seller_state": "SP",
+    "orders": 65,
+    "late_orders": 7,
+    "late_rate": 10.77,
+    "late_dispatch_rate": 4.62,
+    "seller_days": 0.98,
+    "late_low_rated": 5,
+    "avg_review_score": 4.35
+   },
+   {
+    "seller_id": "01fdefa7697d26ad920e9e0346d4bd1b",
+    "seller_state": "PR",
+    "orders": 127,
+    "late_orders": 7,
+    "late_rate": 5.51,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.45,
+    "late_low_rated": 4,
+    "avg_review_score": 4.37
+   },
+   {
+    "seller_id": "04308b1ee57b6625f47df1d56f00eedf",
+    "seller_state": "SC",
+    "orders": 92,
+    "late_orders": 7,
+    "late_rate": 7.61,
+    "late_dispatch_rate": 28.26,
+    "seller_days": 5.87,
+    "late_low_rated": 4,
+    "avg_review_score": 3.95
+   },
+   {
+    "seller_id": "056b4ada5bbc2c50cc7842547dda6b51",
+    "seller_state": "RJ",
+    "orders": 64,
+    "late_orders": 7,
+    "late_rate": 10.94,
+    "late_dispatch_rate": 9.38,
+    "seller_days": 1.81,
+    "late_low_rated": 4,
+    "avg_review_score": 4.21
+   },
+   {
+    "seller_id": "0db783cfcd3b73998abc6e10e59a102f",
+    "seller_state": "SP",
+    "orders": 130,
+    "late_orders": 5,
+    "late_rate": 3.85,
+    "late_dispatch_rate": 10.77,
+    "seller_days": 2.46,
+    "late_low_rated": 4,
+    "avg_review_score": 4.22
+   },
+   {
+    "seller_id": "1a3df491d1c4f1589fc2b934ada68bf2",
+    "seller_state": "SC",
+    "orders": 160,
+    "late_orders": 6,
+    "late_rate": 3.75,
+    "late_dispatch_rate": 8.13,
+    "seller_days": 3.51,
+    "late_low_rated": 4,
+    "avg_review_score": 4.28
+   },
+   {
+    "seller_id": "1c129092bf23f28a5930387c980c0dfc",
+    "seller_state": "SP",
+    "orders": 185,
+    "late_orders": 9,
+    "late_rate": 4.86,
+    "late_dispatch_rate": 25.95,
+    "seller_days": 3.74,
+    "late_low_rated": 4,
+    "avg_review_score": 4.36
+   },
+   {
+    "seller_id": "1c68394e931a64f90ea236c5ea590300",
+    "seller_state": "PR",
+    "orders": 132,
+    "late_orders": 5,
+    "late_rate": 3.79,
+    "late_dispatch_rate": 9.85,
+    "seller_days": 4.84,
+    "late_low_rated": 4,
+    "avg_review_score": 4.0
+   },
+   {
+    "seller_id": "25c5c91f63607446a97b143d2d535d31",
+    "seller_state": "MG",
+    "orders": 147,
+    "late_orders": 11,
+    "late_rate": 7.48,
+    "late_dispatch_rate": 17.01,
+    "seller_days": 4.58,
+    "late_low_rated": 4,
+    "avg_review_score": 3.95
+   },
+   {
+    "seller_id": "36a968b544695394e4e9d7572688598f",
+    "seller_state": "SP",
+    "orders": 146,
+    "late_orders": 5,
+    "late_rate": 3.42,
+    "late_dispatch_rate": 20.55,
+    "seller_days": 3.72,
+    "late_low_rated": 4,
+    "avg_review_score": 3.74
+   },
+   {
+    "seller_id": "3be634553519fb6536a03e1358e9fdc7",
+    "seller_state": "SP",
+    "orders": 77,
+    "late_orders": 6,
+    "late_rate": 7.79,
+    "late_dispatch_rate": 12.99,
+    "seller_days": 2.4,
+    "late_low_rated": 4,
+    "avg_review_score": 4.06
+   },
+   {
+    "seller_id": "3db66a856d18a9cba7c9241fc5221c50",
+    "seller_state": "MG",
+    "orders": 93,
+    "late_orders": 10,
+    "late_rate": 10.75,
+    "late_dispatch_rate": 24.73,
+    "seller_days": 5.33,
+    "late_low_rated": 4,
+    "avg_review_score": 4.23
+   },
+   {
+    "seller_id": "3df020b72d3d44b3af9d110fa3940b65",
+    "seller_state": "SP",
+    "orders": 53,
+    "late_orders": 5,
+    "late_rate": 9.43,
+    "late_dispatch_rate": 1.89,
+    "seller_days": 1.63,
+    "late_low_rated": 4,
+    "avg_review_score": 4.02
+   },
+   {
+    "seller_id": "4b9750c8ad28220fe6702d4ecb7c898f",
+    "seller_state": "SP",
+    "orders": 214,
+    "late_orders": 13,
+    "late_rate": 6.07,
+    "late_dispatch_rate": 5.61,
+    "seller_days": 1.91,
+    "late_low_rated": 4,
+    "avg_review_score": 4.37
+   },
+   {
+    "seller_id": "5058e8c1e82653974541e83690655b4a",
+    "seller_state": "SP",
+    "orders": 59,
+    "late_orders": 7,
+    "late_rate": 11.86,
+    "late_dispatch_rate": 25.42,
+    "seller_days": 15.51,
+    "late_low_rated": 4,
+    "avg_review_score": 3.34
+   },
+   {
+    "seller_id": "527801b552d0077ffd170872eb49683b",
+    "seller_state": "SP",
+    "orders": 90,
+    "late_orders": 9,
+    "late_rate": 10.0,
+    "late_dispatch_rate": 4.44,
+    "seller_days": 2.08,
+    "late_low_rated": 4,
+    "avg_review_score": 4.47
+   },
+   {
+    "seller_id": "537eb890efff034a88679788b647c564",
+    "seller_state": "RJ",
+    "orders": 148,
+    "late_orders": 6,
+    "late_rate": 4.05,
+    "late_dispatch_rate": 0.68,
+    "seller_days": 1.41,
+    "late_low_rated": 4,
+    "avg_review_score": 4.31
+   },
+   {
+    "seller_id": "5f2684dab12e59f83bef73ae57724e45",
+    "seller_state": "SP",
+    "orders": 67,
+    "late_orders": 4,
+    "late_rate": 5.97,
+    "late_dispatch_rate": 1.49,
+    "seller_days": 1.86,
+    "late_low_rated": 4,
+    "avg_review_score": 3.79
+   },
+   {
+    "seller_id": "6860153b69cc696d5dcfe1cdaaafcf62",
+    "seller_state": "SP",
+    "orders": 74,
+    "late_orders": 6,
+    "late_rate": 8.11,
+    "late_dispatch_rate": 1.35,
+    "seller_days": 1.35,
+    "late_low_rated": 4,
+    "avg_review_score": 4.1
+   },
+   {
+    "seller_id": "7008613ea464bad5cb9b83456e1e6a8f",
+    "seller_state": "SC",
+    "orders": 123,
+    "late_orders": 6,
+    "late_rate": 4.88,
+    "late_dispatch_rate": 3.25,
+    "seller_days": 2.36,
+    "late_low_rated": 4,
+    "avg_review_score": 4.28
+   },
+   {
+    "seller_id": "70c27847eca8195c983ed7e798c56743",
+    "seller_state": "RJ",
+    "orders": 75,
+    "late_orders": 5,
+    "late_rate": 6.67,
+    "late_dispatch_rate": 22.67,
+    "seller_days": 5.07,
+    "late_low_rated": 4,
+    "avg_review_score": 4.27
+   },
+   {
+    "seller_id": "70eea00b476a314817cefde4aad4f89a",
+    "seller_state": "SP",
+    "orders": 104,
+    "late_orders": 7,
+    "late_rate": 6.73,
+    "late_dispatch_rate": 3.85,
+    "seller_days": 2.12,
+    "late_low_rated": 4,
+    "avg_review_score": 4.41
+   },
+   {
+    "seller_id": "7e3f87d16fb353f408d467e74fbd8014",
+    "seller_state": "SP",
+    "orders": 90,
+    "late_orders": 6,
+    "late_rate": 6.67,
+    "late_dispatch_rate": 1.11,
+    "seller_days": 1.79,
+    "late_low_rated": 4,
+    "avg_review_score": 4.2
+   },
+   {
+    "seller_id": "8648b1e89e9b349e32d3741b30ec737e",
+    "seller_state": "SP",
+    "orders": 91,
+    "late_orders": 9,
+    "late_rate": 9.89,
+    "late_dispatch_rate": 2.2,
+    "seller_days": 1.2,
+    "late_low_rated": 4,
+    "avg_review_score": 4.15
+   },
+   {
+    "seller_id": "900ba814c251a692506d7834c1218441",
+    "seller_state": "SP",
+    "orders": 84,
+    "late_orders": 12,
+    "late_rate": 14.29,
+    "late_dispatch_rate": 17.86,
+    "seller_days": 3.45,
+    "late_low_rated": 4,
+    "avg_review_score": 4.24
+   },
+   {
+    "seller_id": "95e03ca3d4146e4011985981aeb959b9",
+    "seller_state": "RJ",
+    "orders": 168,
+    "late_orders": 6,
+    "late_rate": 3.57,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.89,
+    "late_low_rated": 4,
+    "avg_review_score": 4.05
+   },
+   {
+    "seller_id": "a888faf2d1baececa6baf9c3d603ee1f",
+    "seller_state": "PR",
+    "orders": 53,
+    "late_orders": 5,
+    "late_rate": 9.43,
+    "late_dispatch_rate": 28.3,
+    "seller_days": 6.57,
+    "late_low_rated": 4,
+    "avg_review_score": 4.09
+   },
+   {
+    "seller_id": "c3cfdc648177fdbbbb35635a37472c53",
+    "seller_state": "PR",
+    "orders": 273,
+    "late_orders": 4,
+    "late_rate": 1.47,
+    "late_dispatch_rate": 1.1,
+    "seller_days": 1.57,
+    "late_low_rated": 4,
+    "avg_review_score": 4.51
+   },
+   {
+    "seller_id": "c8b0e2b0a7095e5d8219575d5e7e1181",
+    "seller_state": "SP",
+    "orders": 82,
+    "late_orders": 6,
+    "late_rate": 7.32,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.12,
+    "late_low_rated": 4,
+    "avg_review_score": 4.11
+   },
+   {
+    "seller_id": "cab85505710c7cb9b720bceb52b01cee",
+    "seller_state": "SP",
+    "orders": 199,
+    "late_orders": 4,
+    "late_rate": 2.01,
+    "late_dispatch_rate": 11.56,
+    "seller_days": 2.68,
+    "late_low_rated": 4,
+    "avg_review_score": 4.35
+   },
+   {
+    "seller_id": "ce7d1888639e6fb06b2749cbfdac1ff7",
+    "seller_state": "MG",
+    "orders": 73,
+    "late_orders": 7,
+    "late_rate": 9.59,
+    "late_dispatch_rate": 2.74,
+    "seller_days": 2.23,
+    "late_low_rated": 4,
+    "avg_review_score": 4.32
+   },
+   {
+    "seller_id": "dbb9b48c841a0e39e21f98e1a6b2ec3e",
+    "seller_state": "SP",
+    "orders": 103,
+    "late_orders": 4,
+    "late_rate": 3.88,
+    "late_dispatch_rate": 5.83,
+    "seller_days": 1.91,
+    "late_low_rated": 4,
+    "avg_review_score": 4.3
+   },
+   {
+    "seller_id": "dd2bdf855a9172734fbc3744021ae9b9",
+    "seller_state": "MG",
+    "orders": 105,
+    "late_orders": 6,
+    "late_rate": 5.71,
+    "late_dispatch_rate": 15.24,
+    "seller_days": 5.49,
+    "late_low_rated": 4,
+    "avg_review_score": 3.88
+   },
+   {
+    "seller_id": "e5a38146df062edaf55c38afa99e42dc",
+    "seller_state": "SP",
+    "orders": 119,
+    "late_orders": 9,
+    "late_rate": 7.56,
+    "late_dispatch_rate": 3.36,
+    "seller_days": 2.41,
+    "late_low_rated": 4,
+    "avg_review_score": 4.0
+   },
+   {
+    "seller_id": "f27e33c6d29b5138fa9967bcd445b6d5",
+    "seller_state": "SP",
+    "orders": 91,
+    "late_orders": 8,
+    "late_rate": 8.79,
+    "late_dispatch_rate": 19.78,
+    "seller_days": 3.89,
+    "late_low_rated": 4,
+    "avg_review_score": 4.08
+   },
+   {
+    "seller_id": "f46490624488d3ff7ce78613913a7711",
+    "seller_state": "SP",
+    "orders": 80,
+    "late_orders": 9,
+    "late_rate": 11.25,
+    "late_dispatch_rate": 22.5,
+    "seller_days": 3.05,
+    "late_low_rated": 4,
+    "avg_review_score": 3.76
+   },
+   {
+    "seller_id": "f4aba7c0bca51484c30ab7bdc34bcdd1",
+    "seller_state": "SP",
+    "orders": 107,
+    "late_orders": 6,
+    "late_rate": 5.61,
+    "late_dispatch_rate": 43.93,
+    "seller_days": 3.9,
+    "late_low_rated": 4,
+    "avg_review_score": 3.94
+   },
+   {
+    "seller_id": "f7ccf836d21b2fb1de37564105216cc1",
+    "seller_state": "SP",
+    "orders": 66,
+    "late_orders": 5,
+    "late_rate": 7.58,
+    "late_dispatch_rate": 1.52,
+    "seller_days": 1.54,
+    "late_low_rated": 4,
+    "avg_review_score": 3.88
+   },
+   {
+    "seller_id": "f80edd2c5aaa505cc4b0a3b219abf4b8",
+    "seller_state": "SP",
+    "orders": 110,
+    "late_orders": 6,
+    "late_rate": 5.45,
+    "late_dispatch_rate": 17.27,
+    "seller_days": 3.18,
+    "late_low_rated": 4,
+    "avg_review_score": 4.25
+   },
+   {
+    "seller_id": "fffd5413c0700ac820c7069d66d98c89",
+    "seller_state": "SP",
+    "orders": 53,
+    "late_orders": 7,
+    "late_rate": 13.21,
+    "late_dispatch_rate": 5.66,
+    "seller_days": 2.01,
+    "late_low_rated": 4,
+    "avg_review_score": 4.04
+   },
+   {
+    "seller_id": "00fc707aaaad2d31347cf883cd2dfe10",
+    "seller_state": "PR",
+    "orders": 98,
+    "late_orders": 4,
+    "late_rate": 4.08,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 2.35,
+    "late_low_rated": 3,
+    "avg_review_score": 4.09
+   },
+   {
+    "seller_id": "01cf7e3d21494c41fb86034f2e714fa1",
+    "seller_state": "PR",
+    "orders": 59,
+    "late_orders": 3,
+    "late_rate": 5.08,
+    "late_dispatch_rate": 1.69,
+    "seller_days": 2.36,
+    "late_low_rated": 3,
+    "avg_review_score": 4.12
+   },
+   {
+    "seller_id": "06579cb253ecd5a3a12a9e6eb6bf8f47",
+    "seller_state": "SP",
+    "orders": 60,
+    "late_orders": 4,
+    "late_rate": 6.67,
+    "late_dispatch_rate": 5.0,
+    "seller_days": 1.89,
+    "late_low_rated": 3,
+    "avg_review_score": 4.17
+   },
+   {
+    "seller_id": "08633c14ef2db992c11f840f04fad4cd",
+    "seller_state": "SP",
+    "orders": 71,
+    "late_orders": 4,
+    "late_rate": 5.63,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.12,
+    "late_low_rated": 3,
+    "avg_review_score": 4.39
+   },
+   {
+    "seller_id": "1336efc61c316ddf92c899eb817f7cae",
+    "seller_state": "SP",
+    "orders": 66,
+    "late_orders": 6,
+    "late_rate": 9.09,
+    "late_dispatch_rate": 6.06,
+    "seller_days": 2.98,
+    "late_low_rated": 3,
+    "avg_review_score": 4.26
+   },
+   {
+    "seller_id": "17f51e7198701186712e53a39c564617",
+    "seller_state": "SP",
+    "orders": 55,
+    "late_orders": 5,
+    "late_rate": 9.09,
+    "late_dispatch_rate": 14.55,
+    "seller_days": 11.97,
+    "late_low_rated": 3,
+    "avg_review_score": 4.35
+   },
+   {
+    "seller_id": "1b4c3a6f53068f0b6944d2d005c9fc89",
+    "seller_state": "SC",
+    "orders": 108,
+    "late_orders": 5,
+    "late_rate": 4.63,
+    "late_dispatch_rate": 0.93,
+    "seller_days": 1.49,
+    "late_low_rated": 3,
+    "avg_review_score": 4.27
+   },
+   {
+    "seller_id": "1d8dbc4f32378d715c717c1c1fc57bae",
+    "seller_state": "PR",
+    "orders": 87,
+    "late_orders": 8,
+    "late_rate": 9.2,
+    "late_dispatch_rate": 16.09,
+    "seller_days": 4.04,
+    "late_low_rated": 3,
+    "avg_review_score": 4.16
+   },
+   {
+    "seller_id": "23d7c96d4a1160db1c726b248601b25a",
+    "seller_state": "SP",
+    "orders": 50,
+    "late_orders": 5,
+    "late_rate": 10.0,
+    "late_dispatch_rate": 10.0,
+    "seller_days": 3.37,
+    "late_low_rated": 3,
+    "avg_review_score": 3.92
+   },
+   {
+    "seller_id": "2a84855fd20af891be03bc5924d2b453",
+    "seller_state": "MG",
+    "orders": 153,
+    "late_orders": 4,
+    "late_rate": 2.61,
+    "late_dispatch_rate": 3.27,
+    "seller_days": 1.67,
+    "late_low_rated": 3,
+    "avg_review_score": 4.38
+   },
+   {
+    "seller_id": "2ff97219cb8622eaf3cd89b7d9c09824",
+    "seller_state": "SP",
+    "orders": 85,
+    "late_orders": 3,
+    "late_rate": 3.53,
+    "late_dispatch_rate": 2.35,
+    "seller_days": 1.27,
+    "late_low_rated": 3,
+    "avg_review_score": 4.55
+   },
+   {
+    "seller_id": "34056b8b55c1775a22af2331670a799c",
+    "seller_state": "SP",
+    "orders": 77,
+    "late_orders": 9,
+    "late_rate": 11.69,
+    "late_dispatch_rate": 6.49,
+    "seller_days": 1.4,
+    "late_low_rated": 3,
+    "avg_review_score": 4.04
+   },
+   {
+    "seller_id": "3b15288545f8928d3e65a8f949a28291",
+    "seller_state": "SP",
+    "orders": 95,
+    "late_orders": 7,
+    "late_rate": 7.37,
+    "late_dispatch_rate": 2.11,
+    "seller_days": 2.98,
+    "late_low_rated": 3,
+    "avg_review_score": 4.16
+   },
+   {
+    "seller_id": "41b39e28db005d9731d9d485a83b4c38",
+    "seller_state": "SP",
+    "orders": 176,
+    "late_orders": 9,
+    "late_rate": 5.11,
+    "late_dispatch_rate": 3.98,
+    "seller_days": 4.12,
+    "late_low_rated": 3,
+    "avg_review_score": 4.23
+   },
+   {
+    "seller_id": "4371b634e0efc0e22b09b52907d9d469",
+    "seller_state": "SP",
+    "orders": 98,
+    "late_orders": 7,
+    "late_rate": 7.14,
+    "late_dispatch_rate": 3.06,
+    "seller_days": 1.53,
+    "late_low_rated": 3,
+    "avg_review_score": 4.54
+   },
+   {
+    "seller_id": "44073f8b7e41514de3b7815dd0237f4f",
+    "seller_state": "DF",
+    "orders": 141,
+    "late_orders": 5,
+    "late_rate": 3.55,
+    "late_dispatch_rate": 11.35,
+    "seller_days": 2.73,
+    "late_low_rated": 3,
+    "avg_review_score": 3.74
+   },
+   {
+    "seller_id": "4a3ccda38b2129705f3fb522db62ca31",
+    "seller_state": "SP",
+    "orders": 61,
+    "late_orders": 4,
+    "late_rate": 6.56,
+    "late_dispatch_rate": 14.75,
+    "seller_days": 3.26,
+    "late_low_rated": 3,
+    "avg_review_score": 4.02
+   },
+   {
+    "seller_id": "4e17c65a516f69d023a2ae78b84f28d6",
+    "seller_state": "SP",
+    "orders": 61,
+    "late_orders": 3,
+    "late_rate": 4.92,
+    "late_dispatch_rate": 13.11,
+    "seller_days": 5.34,
+    "late_low_rated": 3,
+    "avg_review_score": 4.23
+   },
+   {
+    "seller_id": "59fb871bf6f4522a87ba567b42dafecf",
+    "seller_state": "SP",
+    "orders": 123,
+    "late_orders": 7,
+    "late_rate": 5.69,
+    "late_dispatch_rate": 13.82,
+    "seller_days": 2.48,
+    "late_low_rated": 3,
+    "avg_review_score": 4.28
+   },
+   {
+    "seller_id": "5a8e7d5003a1f221f9e1d6e411de7c23",
+    "seller_state": "SP",
+    "orders": 126,
+    "late_orders": 5,
+    "late_rate": 3.97,
+    "late_dispatch_rate": 6.35,
+    "seller_days": 2.05,
+    "late_low_rated": 3,
+    "avg_review_score": 4.2
+   },
+   {
+    "seller_id": "670c26e0f1bf8d0576271d5cfaec6d2b",
+    "seller_state": "PR",
+    "orders": 76,
+    "late_orders": 4,
+    "late_rate": 5.26,
+    "late_dispatch_rate": 1.32,
+    "seller_days": 1.41,
+    "late_low_rated": 3,
+    "avg_review_score": 4.36
+   },
+   {
+    "seller_id": "6d803cb79cc31c41c4c789a75933b3c7",
+    "seller_state": "SP",
+    "orders": 58,
+    "late_orders": 4,
+    "late_rate": 6.9,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.59,
+    "late_low_rated": 3,
+    "avg_review_score": 4.24
+   },
+   {
+    "seller_id": "715bbd5ba4e6b74cb0d2f29eb45058b0",
+    "seller_state": "SP",
+    "orders": 60,
+    "late_orders": 5,
+    "late_rate": 8.33,
+    "late_dispatch_rate": 3.33,
+    "seller_days": 1.45,
+    "late_low_rated": 3,
+    "avg_review_score": 4.45
+   },
+   {
+    "seller_id": "7178f9f4dd81dcef02f62acdf8151e01",
+    "seller_state": "SC",
+    "orders": 202,
+    "late_orders": 7,
+    "late_rate": 3.47,
+    "late_dispatch_rate": 9.41,
+    "seller_days": 4.64,
+    "late_low_rated": 3,
+    "avg_review_score": 4.06
+   },
+   {
+    "seller_id": "75d34ebb1bd0bd7dde40dd507b8169c3",
+    "seller_state": "BA",
+    "orders": 57,
+    "late_orders": 7,
+    "late_rate": 12.28,
+    "late_dispatch_rate": 19.3,
+    "seller_days": 4.5,
+    "late_low_rated": 3,
+    "avg_review_score": 3.93
+   },
+   {
+    "seller_id": "79ebd9a61bac3eaf882805ed4ecfa12a",
+    "seller_state": "PR",
+    "orders": 122,
+    "late_orders": 6,
+    "late_rate": 4.92,
+    "late_dispatch_rate": 33.61,
+    "seller_days": 5.14,
+    "late_low_rated": 3,
+    "avg_review_score": 4.2
+   },
+   {
+    "seller_id": "7b07b3c7487f0ea825fc6df75abd658b",
+    "seller_state": "SP",
+    "orders": 90,
+    "late_orders": 4,
+    "late_rate": 4.44,
+    "late_dispatch_rate": 1.11,
+    "seller_days": 1.73,
+    "late_low_rated": 3,
+    "avg_review_score": 4.41
+   },
+   {
+    "seller_id": "7ea5bfa6c340f58f8e71fc1f0412b0d6",
+    "seller_state": "MG",
+    "orders": 92,
+    "late_orders": 6,
+    "late_rate": 6.52,
+    "late_dispatch_rate": 1.09,
+    "seller_days": 1.94,
+    "late_low_rated": 3,
+    "avg_review_score": 4.32
+   },
+   {
+    "seller_id": "813348c996469b40f2e028d5429d3495",
+    "seller_state": "SP",
+    "orders": 170,
+    "late_orders": 8,
+    "late_rate": 4.71,
+    "late_dispatch_rate": 2.35,
+    "seller_days": 1.67,
+    "late_low_rated": 3,
+    "avg_review_score": 4.08
+   },
+   {
+    "seller_id": "8e8a7ce9f2f970dc00e2acf6f6e199f6",
+    "seller_state": "RJ",
+    "orders": 63,
+    "late_orders": 4,
+    "late_rate": 6.35,
+    "late_dispatch_rate": 1.59,
+    "seller_days": 1.8,
+    "late_low_rated": 3,
+    "avg_review_score": 3.98
+   },
+   {
+    "seller_id": "98dac6635aee4995d501a3972e047414",
+    "seller_state": "SP",
+    "orders": 82,
+    "late_orders": 4,
+    "late_rate": 4.88,
+    "late_dispatch_rate": 28.05,
+    "seller_days": 3.4,
+    "late_low_rated": 3,
+    "avg_review_score": 4.15
+   },
+   {
+    "seller_id": "aba1721a889e04decc910aa13b768ef4",
+    "seller_state": "SP",
+    "orders": 81,
+    "late_orders": 6,
+    "late_rate": 7.41,
+    "late_dispatch_rate": 4.94,
+    "seller_days": 1.57,
+    "late_low_rated": 3,
+    "avg_review_score": 4.44
+   },
+   {
+    "seller_id": "b76dba6c951ab00dc4edf0a1aa88037e",
+    "seller_state": "SP",
+    "orders": 157,
+    "late_orders": 5,
+    "late_rate": 3.18,
+    "late_dispatch_rate": 3.18,
+    "seller_days": 1.74,
+    "late_low_rated": 3,
+    "avg_review_score": 4.22
+   },
+   {
+    "seller_id": "c33847515fa6305ce6feb1e818569f13",
+    "seller_state": "SC",
+    "orders": 108,
+    "late_orders": 4,
+    "late_rate": 3.7,
+    "late_dispatch_rate": 0.93,
+    "seller_days": 1.63,
+    "late_low_rated": 3,
+    "avg_review_score": 3.9
+   },
+   {
+    "seller_id": "d05ae8f7a5bd1d2a690a44cd079e4e27",
+    "seller_state": "RJ",
+    "orders": 75,
+    "late_orders": 5,
+    "late_rate": 6.67,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 2.26,
+    "late_low_rated": 3,
+    "avg_review_score": 3.95
+   },
+   {
+    "seller_id": "d50d79cb34e38265a8649c383dcffd48",
+    "seller_state": "SP",
+    "orders": 68,
+    "late_orders": 3,
+    "late_rate": 4.41,
+    "late_dispatch_rate": 1.47,
+    "seller_days": 1.38,
+    "late_low_rated": 3,
+    "avg_review_score": 4.24
+   },
+   {
+    "seller_id": "db4350fd57ae30082dec7acbaacc17f9",
+    "seller_state": "SP",
+    "orders": 128,
+    "late_orders": 5,
+    "late_rate": 3.91,
+    "late_dispatch_rate": 1.56,
+    "seller_days": 1.75,
+    "late_low_rated": 3,
+    "avg_review_score": 4.24
+   },
+   {
+    "seller_id": "dc317f341ab0e22f39acbd9dbf9b4a1f",
+    "seller_state": "RS",
+    "orders": 54,
+    "late_orders": 3,
+    "late_rate": 5.56,
+    "late_dispatch_rate": 3.7,
+    "seller_days": 2.61,
+    "late_low_rated": 3,
+    "avg_review_score": 4.15
+   },
+   {
+    "seller_id": "dee656f0f566ed1aa85bd137c943f08f",
+    "seller_state": "SP",
+    "orders": 89,
+    "late_orders": 4,
+    "late_rate": 4.49,
+    "late_dispatch_rate": 2.25,
+    "seller_days": 1.41,
+    "late_low_rated": 3,
+    "avg_review_score": 4.39
+   },
+   {
+    "seller_id": "e24fc9fcd865784fb25705606fe3dfe7",
+    "seller_state": "SP",
+    "orders": 51,
+    "late_orders": 4,
+    "late_rate": 7.84,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.7,
+    "late_low_rated": 3,
+    "avg_review_score": 4.16
+   },
+   {
+    "seller_id": "e62b2d6ac10570a035a30bafcf01d263",
+    "seller_state": "SP",
+    "orders": 60,
+    "late_orders": 7,
+    "late_rate": 11.67,
+    "late_dispatch_rate": 31.67,
+    "seller_days": 5.13,
+    "late_low_rated": 3,
+    "avg_review_score": 4.0
+   },
+   {
+    "seller_id": "ef0ace09169ac090589d85746e3e036f",
+    "seller_state": "RJ",
+    "orders": 125,
+    "late_orders": 10,
+    "late_rate": 8.0,
+    "late_dispatch_rate": 10.4,
+    "seller_days": 3.0,
+    "late_low_rated": 3,
+    "avg_review_score": 4.42
+   },
+   {
+    "seller_id": "f0b47fbbc6dee9aafe415a6e33051b3f",
+    "seller_state": "SP",
+    "orders": 64,
+    "late_orders": 7,
+    "late_rate": 10.94,
+    "late_dispatch_rate": 18.75,
+    "seller_days": 3.08,
+    "late_low_rated": 3,
+    "avg_review_score": 4.31
+   },
+   {
+    "seller_id": "f7720c4fa8e3aba4546301ab80ea1f1b",
+    "seller_state": "PR",
+    "orders": 57,
+    "late_orders": 3,
+    "late_rate": 5.26,
+    "late_dispatch_rate": 3.51,
+    "seller_days": 2.18,
+    "late_low_rated": 3,
+    "avg_review_score": 4.28
+   },
+   {
+    "seller_id": "001cca7ae9ae17fb1caed9dfb1094831",
+    "seller_state": "ES",
+    "orders": 194,
+    "late_orders": 12,
+    "late_rate": 6.19,
+    "late_dispatch_rate": 5.67,
+    "seller_days": 2.19,
+    "late_low_rated": 2,
+    "avg_review_score": 4.08
+   },
+   {
+    "seller_id": "058fd0aa2bfdb2274e05e1ae971dabb6",
+    "seller_state": "SP",
+    "orders": 59,
+    "late_orders": 4,
+    "late_rate": 6.78,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.61,
+    "late_low_rated": 2,
+    "avg_review_score": 4.42
+   },
+   {
+    "seller_id": "05d2173d43ea568aa0540eba70d2ca76",
+    "seller_state": "MG",
+    "orders": 62,
+    "late_orders": 3,
+    "late_rate": 4.84,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 2.01,
+    "late_low_rated": 2,
+    "avg_review_score": 4.18
+   },
+   {
+    "seller_id": "080102cd0a76b09e0dcf55fcacc60e05",
+    "seller_state": "MG",
+    "orders": 120,
+    "late_orders": 5,
+    "late_rate": 4.17,
+    "late_dispatch_rate": 0.83,
+    "seller_days": 1.15,
+    "late_low_rated": 2,
+    "avg_review_score": 4.54
+   },
+   {
+    "seller_id": "0c7533c71df861ec58ad7ff999ed0e8d",
+    "seller_state": "SP",
+    "orders": 58,
+    "late_orders": 3,
+    "late_rate": 5.17,
+    "late_dispatch_rate": 15.52,
+    "seller_days": 2.71,
+    "late_low_rated": 2,
+    "avg_review_score": 4.21
+   },
+   {
+    "seller_id": "0d85bbda9889ce1f7e63778d24f346eb",
+    "seller_state": "MG",
+    "orders": 51,
+    "late_orders": 6,
+    "late_rate": 11.76,
+    "late_dispatch_rate": 1.96,
+    "seller_days": 2.72,
+    "late_low_rated": 2,
+    "avg_review_score": 4.2
+   },
+   {
+    "seller_id": "1bb2bdb95f4841f1bba2c0d2cd83d3c9",
+    "seller_state": "SP",
+    "orders": 79,
+    "late_orders": 5,
+    "late_rate": 6.33,
+    "late_dispatch_rate": 20.25,
+    "seller_days": 4.98,
+    "late_low_rated": 2,
+    "avg_review_score": 4.63
+   },
+   {
+    "seller_id": "1e8b33f18b4f7598d87f5cbee2282cc2",
+    "seller_state": "SP",
+    "orders": 117,
+    "late_orders": 4,
+    "late_rate": 3.42,
+    "late_dispatch_rate": 2.56,
+    "seller_days": 1.46,
+    "late_low_rated": 2,
+    "avg_review_score": 4.47
+   },
+   {
+    "seller_id": "1f9ab4708f3056ede07124aad39a2554",
+    "seller_state": "SP",
+    "orders": 75,
+    "late_orders": 4,
+    "late_rate": 5.33,
+    "late_dispatch_rate": 13.33,
+    "seller_days": 2.72,
+    "late_low_rated": 2,
+    "avg_review_score": 4.14
+   },
+   {
+    "seller_id": "229c3efbfb0ea2058de4ccdfbc3d784a",
+    "seller_state": "MG",
+    "orders": 118,
+    "late_orders": 2,
+    "late_rate": 1.69,
+    "late_dispatch_rate": 0.85,
+    "seller_days": 1.38,
+    "late_low_rated": 2,
+    "avg_review_score": 3.62
+   },
+   {
+    "seller_id": "259f7b5e6e482c230e5bfaa670b6bb8f",
+    "seller_state": "SP",
+    "orders": 132,
+    "late_orders": 2,
+    "late_rate": 1.52,
+    "late_dispatch_rate": 0.76,
+    "seller_days": 1.39,
+    "late_low_rated": 2,
+    "avg_review_score": 4.41
+   },
+   {
+    "seller_id": "25e6ffe976bd75618accfe16cefcbd0d",
+    "seller_state": "SP",
+    "orders": 103,
+    "late_orders": 3,
+    "late_rate": 2.91,
+    "late_dispatch_rate": 4.85,
+    "seller_days": 1.68,
+    "late_low_rated": 2,
+    "avg_review_score": 4.51
+   },
+   {
+    "seller_id": "282f23a9769b2690c5dda22e316f9941",
+    "seller_state": "MG",
+    "orders": 97,
+    "late_orders": 4,
+    "late_rate": 4.12,
+    "late_dispatch_rate": 6.19,
+    "seller_days": 3.03,
+    "late_low_rated": 2,
+    "avg_review_score": 4.38
+   },
+   {
+    "seller_id": "2a7dc43cecabf23403078e2188437d1d",
+    "seller_state": "SP",
+    "orders": 50,
+    "late_orders": 3,
+    "late_rate": 6.0,
+    "late_dispatch_rate": 14.0,
+    "seller_days": 4.0,
+    "late_low_rated": 2,
+    "avg_review_score": 4.18
+   },
+   {
+    "seller_id": "30a2f535bb48308f991d0b9ad4a8c4bb",
+    "seller_state": "SP",
+    "orders": 66,
+    "late_orders": 2,
+    "late_rate": 3.03,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.36,
+    "late_low_rated": 2,
+    "avg_review_score": 4.48
+   },
+   {
+    "seller_id": "318f287a62ab7ac10b703ac37435a231",
+    "seller_state": "SP",
+    "orders": 51,
+    "late_orders": 5,
+    "late_rate": 9.8,
+    "late_dispatch_rate": 19.61,
+    "seller_days": 4.0,
+    "late_low_rated": 2,
+    "avg_review_score": 3.92
+   },
+   {
+    "seller_id": "33a6f4b1e7cdc205511e76ba1b6e0186",
+    "seller_state": "SP",
+    "orders": 100,
+    "late_orders": 2,
+    "late_rate": 2.0,
+    "late_dispatch_rate": 2.0,
+    "seller_days": 1.55,
+    "late_low_rated": 2,
+    "avg_review_score": 4.46
+   },
+   {
+    "seller_id": "45d33f715e24d15a6ccf5c17b3a23e3c",
+    "seller_state": "SP",
+    "orders": 51,
+    "late_orders": 3,
+    "late_rate": 5.88,
+    "late_dispatch_rate": 23.53,
+    "seller_days": 4.12,
+    "late_low_rated": 2,
+    "avg_review_score": 4.41
+   },
+   {
+    "seller_id": "4c18691b6037662be2df78a765d98ab5",
+    "seller_state": "SP",
+    "orders": 62,
+    "late_orders": 4,
+    "late_rate": 6.45,
+    "late_dispatch_rate": 3.23,
+    "seller_days": 1.65,
+    "late_low_rated": 2,
+    "avg_review_score": 3.85
+   },
+   {
+    "seller_id": "4e7c18b98d84e05cbae3ff0ff03846c2",
+    "seller_state": "SP",
+    "orders": 80,
+    "late_orders": 3,
+    "late_rate": 3.75,
+    "late_dispatch_rate": 3.75,
+    "seller_days": 1.67,
+    "late_low_rated": 2,
+    "avg_review_score": 4.22
+   },
+   {
+    "seller_id": "5343d0649eca2a983820bfe93fc4d17e",
+    "seller_state": "SP",
+    "orders": 61,
+    "late_orders": 7,
+    "late_rate": 11.48,
+    "late_dispatch_rate": 1.64,
+    "seller_days": 1.19,
+    "late_low_rated": 2,
+    "avg_review_score": 4.17
+   },
+   {
+    "seller_id": "5b925e1d006e9476d738aa200751b73b",
+    "seller_state": "SP",
+    "orders": 63,
+    "late_orders": 4,
+    "late_rate": 6.35,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.77,
+    "late_low_rated": 2,
+    "avg_review_score": 4.6
+   },
+   {
+    "seller_id": "5cf13accae3222c70a9cac40818ae839",
+    "seller_state": "MG",
+    "orders": 142,
+    "late_orders": 3,
+    "late_rate": 2.11,
+    "late_dispatch_rate": 0.7,
+    "seller_days": 1.69,
+    "late_low_rated": 2,
+    "avg_review_score": 4.56
+   },
+   {
+    "seller_id": "640e21a7d01df7614a3b4923e990d40c",
+    "seller_state": "SP",
+    "orders": 105,
+    "late_orders": 5,
+    "late_rate": 4.76,
+    "late_dispatch_rate": 3.81,
+    "seller_days": 1.37,
+    "late_low_rated": 2,
+    "avg_review_score": 4.41
+   },
+   {
+    "seller_id": "643214e62b870443ccbe55ab29a4dccf",
+    "seller_state": "SP",
+    "orders": 65,
+    "late_orders": 7,
+    "late_rate": 10.77,
+    "late_dispatch_rate": 9.23,
+    "seller_days": 1.92,
+    "late_low_rated": 2,
+    "avg_review_score": 4.4
+   },
+   {
+    "seller_id": "66922902710d126a0e7d26b0e3805106",
+    "seller_state": "MG",
+    "orders": 148,
+    "late_orders": 11,
+    "late_rate": 7.43,
+    "late_dispatch_rate": 8.11,
+    "seller_days": 2.74,
+    "late_low_rated": 2,
+    "avg_review_score": 4.52
+   },
+   {
+    "seller_id": "688756f717c462a206ad854c5027a64a",
+    "seller_state": "SP",
+    "orders": 72,
+    "late_orders": 3,
+    "late_rate": 4.17,
+    "late_dispatch_rate": 13.89,
+    "seller_days": 4.38,
+    "late_low_rated": 2,
+    "avg_review_score": 3.99
+   },
+   {
+    "seller_id": "6b243f80ed07b10f0e8aa0f21a205f3c",
+    "seller_state": "PR",
+    "orders": 77,
+    "late_orders": 3,
+    "late_rate": 3.9,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.45,
+    "late_low_rated": 2,
+    "avg_review_score": 4.25
+   },
+   {
+    "seller_id": "701938c450705b8ae65fc923b70f35c7",
+    "seller_state": "SP",
+    "orders": 74,
+    "late_orders": 3,
+    "late_rate": 4.05,
+    "late_dispatch_rate": 13.51,
+    "seller_days": 2.92,
+    "late_low_rated": 2,
+    "avg_review_score": 4.0
+   },
+   {
+    "seller_id": "710e3548e02bc1d2831dfc4f1b5b14d4",
+    "seller_state": "PR",
+    "orders": 129,
+    "late_orders": 5,
+    "late_rate": 3.88,
+    "late_dispatch_rate": 24.81,
+    "seller_days": 3.7,
+    "late_low_rated": 2,
+    "avg_review_score": 3.44
+   },
+   {
+    "seller_id": "7299e27ed73d2ad986de7f7c77d919fa",
+    "seller_state": "MG",
+    "orders": 330,
+    "late_orders": 14,
+    "late_rate": 4.24,
+    "late_dispatch_rate": 1.52,
+    "seller_days": 1.2,
+    "late_low_rated": 2,
+    "avg_review_score": 4.43
+   },
+   {
+    "seller_id": "7681ef142fd2c19048da7430856b5588",
+    "seller_state": "SP",
+    "orders": 56,
+    "late_orders": 5,
+    "late_rate": 8.93,
+    "late_dispatch_rate": 3.57,
+    "seller_days": 1.67,
+    "late_low_rated": 2,
+    "avg_review_score": 4.27
+   },
+   {
+    "seller_id": "76d64c4aca3a7baf218bf93ef7fa768d",
+    "seller_state": "PR",
+    "orders": 61,
+    "late_orders": 2,
+    "late_rate": 3.28,
+    "late_dispatch_rate": 1.64,
+    "seller_days": 1.86,
+    "late_low_rated": 2,
+    "avg_review_score": 4.33
+   },
+   {
+    "seller_id": "7722b1df1b0e383e000397b2c11e3e19",
+    "seller_state": "SP",
+    "orders": 126,
+    "late_orders": 4,
+    "late_rate": 3.17,
+    "late_dispatch_rate": 1.59,
+    "seller_days": 1.93,
+    "late_low_rated": 2,
+    "avg_review_score": 4.28
+   },
+   {
+    "seller_id": "7a241947449cc45dbfda4f9d0798d9d0",
+    "seller_state": "MG",
+    "orders": 55,
+    "late_orders": 4,
+    "late_rate": 7.27,
+    "late_dispatch_rate": 23.64,
+    "seller_days": 3.94,
+    "late_low_rated": 2,
+    "avg_review_score": 4.13
+   },
+   {
+    "seller_id": "7d456afc660226829370f3173d14520c",
+    "seller_state": "SP",
+    "orders": 50,
+    "late_orders": 2,
+    "late_rate": 4.0,
+    "late_dispatch_rate": 2.0,
+    "seller_days": 1.6,
+    "late_low_rated": 2,
+    "avg_review_score": 4.42
+   },
+   {
+    "seller_id": "81a1104df0f08b59c68aa5b03cfe398e",
+    "seller_state": "PR",
+    "orders": 72,
+    "late_orders": 3,
+    "late_rate": 4.17,
+    "late_dispatch_rate": 4.17,
+    "seller_days": 1.81,
+    "late_low_rated": 2,
+    "avg_review_score": 4.31
+   },
+   {
+    "seller_id": "827f8f69dfa529c561901c4f2e0f332f",
+    "seller_state": "PR",
+    "orders": 91,
+    "late_orders": 6,
+    "late_rate": 6.59,
+    "late_dispatch_rate": 34.07,
+    "seller_days": 5.51,
+    "late_low_rated": 2,
+    "avg_review_score": 4.28
+   },
+   {
+    "seller_id": "86ccac0b835037332a596a33b6949ee1",
+    "seller_state": "SC",
+    "orders": 169,
+    "late_orders": 4,
+    "late_rate": 2.37,
+    "late_dispatch_rate": 1.18,
+    "seller_days": 2.39,
+    "late_low_rated": 2,
+    "avg_review_score": 4.27
+   },
+   {
+    "seller_id": "8a32e327fe2c1b3511609d81aaf9f042",
+    "seller_state": "SP",
+    "orders": 124,
+    "late_orders": 4,
+    "late_rate": 3.23,
+    "late_dispatch_rate": 2.42,
+    "seller_days": 1.87,
+    "late_low_rated": 2,
+    "avg_review_score": 3.97
+   },
+   {
+    "seller_id": "8a432f4e5b471f8da497d7dc517666e2",
+    "seller_state": "SP",
+    "orders": 89,
+    "late_orders": 2,
+    "late_rate": 2.25,
+    "late_dispatch_rate": 1.12,
+    "seller_days": 0.96,
+    "late_low_rated": 2,
+    "avg_review_score": 4.31
+   },
+   {
+    "seller_id": "8cbac7e12637ed9cffa18c7875207478",
+    "seller_state": "SC",
+    "orders": 64,
+    "late_orders": 4,
+    "late_rate": 6.25,
+    "late_dispatch_rate": 6.25,
+    "seller_days": 2.23,
+    "late_low_rated": 2,
+    "avg_review_score": 4.27
+   },
+   {
+    "seller_id": "8e6cc767478edae941d9bd9eb778d77a",
+    "seller_state": "MG",
+    "orders": 99,
+    "late_orders": 6,
+    "late_rate": 6.06,
+    "late_dispatch_rate": 37.37,
+    "seller_days": 5.98,
+    "late_low_rated": 2,
+    "avg_review_score": 4.06
+   },
+   {
+    "seller_id": "8f119a0aee85c0c8fc534629734e94fd",
+    "seller_state": "SP",
+    "orders": 73,
+    "late_orders": 3,
+    "late_rate": 4.11,
+    "late_dispatch_rate": 12.33,
+    "seller_days": 3.38,
+    "late_low_rated": 2,
+    "avg_review_score": 4.34
+   },
+   {
+    "seller_id": "94144541854e298c2d976cb893b81343",
+    "seller_state": "RS",
+    "orders": 68,
+    "late_orders": 3,
+    "late_rate": 4.41,
+    "late_dispatch_rate": 25.0,
+    "seller_days": 5.24,
+    "late_low_rated": 2,
+    "avg_review_score": 4.25
+   },
+   {
+    "seller_id": "951e8cef368f09bb3f3d03c00ca4702c",
+    "seller_state": "SP",
+    "orders": 59,
+    "late_orders": 4,
+    "late_rate": 6.78,
+    "late_dispatch_rate": 1.69,
+    "seller_days": 1.58,
+    "late_low_rated": 2,
+    "avg_review_score": 4.21
+   },
+   {
+    "seller_id": "9646c3513289980f17226a2fc4720dbd",
+    "seller_state": "SP",
+    "orders": 69,
+    "late_orders": 2,
+    "late_rate": 2.9,
+    "late_dispatch_rate": 1.45,
+    "seller_days": 1.98,
+    "late_low_rated": 2,
+    "avg_review_score": 4.45
+   },
+   {
+    "seller_id": "9674754b5a0cb32b638cec001178f799",
+    "seller_state": "SP",
+    "orders": 83,
+    "late_orders": 2,
+    "late_rate": 2.41,
+    "late_dispatch_rate": 6.02,
+    "seller_days": 1.87,
+    "late_low_rated": 2,
+    "avg_review_score": 4.13
+   },
+   {
+    "seller_id": "9d4db00d65d7760644ac0c14edb5fd86",
+    "seller_state": "SP",
+    "orders": 97,
+    "late_orders": 4,
+    "late_rate": 4.12,
+    "late_dispatch_rate": 1.03,
+    "seller_days": 1.16,
+    "late_low_rated": 2,
+    "avg_review_score": 4.54
+   },
+   {
+    "seller_id": "9de4643a8dbde634fe55621059d92273",
+    "seller_state": "SC",
+    "orders": 71,
+    "late_orders": 2,
+    "late_rate": 2.82,
+    "late_dispatch_rate": 5.63,
+    "seller_days": 3.01,
+    "late_low_rated": 2,
+    "avg_review_score": 4.56
+   },
+   {
+    "seller_id": "9e6229250fedbe05838fef417b74e7fb",
+    "seller_state": "SP",
+    "orders": 67,
+    "late_orders": 2,
+    "late_rate": 2.99,
+    "late_dispatch_rate": 11.94,
+    "seller_days": 3.29,
+    "late_low_rated": 2,
+    "avg_review_score": 4.01
+   },
+   {
+    "seller_id": "a17f621c590ea0fab3d5d883e1630ec6",
+    "seller_state": "SP",
+    "orders": 58,
+    "late_orders": 4,
+    "late_rate": 6.9,
+    "late_dispatch_rate": 1.72,
+    "seller_days": 1.5,
+    "late_low_rated": 2,
+    "avg_review_score": 4.25
+   },
+   {
+    "seller_id": "a7f13822ceb966b076af67121f87b063",
+    "seller_state": "SP",
+    "orders": 73,
+    "late_orders": 3,
+    "late_rate": 4.11,
+    "late_dispatch_rate": 60.27,
+    "seller_days": 10.54,
+    "late_low_rated": 2,
+    "avg_review_score": 3.4
+   },
+   {
+    "seller_id": "aaed1309374718fdd995ee4c58c9dfcd",
+    "seller_state": "SC",
+    "orders": 103,
+    "late_orders": 3,
+    "late_rate": 2.91,
+    "late_dispatch_rate": 2.91,
+    "seller_days": 1.5,
+    "late_low_rated": 2,
+    "avg_review_score": 4.09
+   },
+   {
+    "seller_id": "b92e3c8f9738272ff7c59e111e108d7c",
+    "seller_state": "MG",
+    "orders": 59,
+    "late_orders": 2,
+    "late_rate": 3.39,
+    "late_dispatch_rate": 10.17,
+    "seller_days": 5.36,
+    "late_low_rated": 2,
+    "avg_review_score": 4.19
+   },
+   {
+    "seller_id": "c6bda72e4dbf5c5866b13cb1810c6d03",
+    "seller_state": "SP",
+    "orders": 55,
+    "late_orders": 2,
+    "late_rate": 3.64,
+    "late_dispatch_rate": 5.45,
+    "seller_days": 1.7,
+    "late_low_rated": 2,
+    "avg_review_score": 4.53
+   },
+   {
+    "seller_id": "c864036feaab8c1659f65ea4faebe1da",
+    "seller_state": "PR",
+    "orders": 58,
+    "late_orders": 2,
+    "late_rate": 3.45,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.26,
+    "late_low_rated": 2,
+    "avg_review_score": 4.57
+   },
+   {
+    "seller_id": "d673a59aac7a70d8b01e6902bf090a11",
+    "seller_state": "SP",
+    "orders": 70,
+    "late_orders": 6,
+    "late_rate": 8.57,
+    "late_dispatch_rate": 1.43,
+    "seller_days": 2.0,
+    "late_low_rated": 2,
+    "avg_review_score": 4.1
+   },
+   {
+    "seller_id": "d6b1ce66b035a475f00c017792ff9769",
+    "seller_state": "SP",
+    "orders": 88,
+    "late_orders": 5,
+    "late_rate": 5.68,
+    "late_dispatch_rate": 3.41,
+    "seller_days": 2.18,
+    "late_low_rated": 2,
+    "avg_review_score": 4.36
+   },
+   {
+    "seller_id": "d9bd94811c3338dceb4181f3dbc0c73e",
+    "seller_state": "SP",
+    "orders": 54,
+    "late_orders": 3,
+    "late_rate": 5.56,
+    "late_dispatch_rate": 1.85,
+    "seller_days": 1.36,
+    "late_low_rated": 2,
+    "avg_review_score": 4.8
+   },
+   {
+    "seller_id": "e067ad2c1c0b48758eb1b5228bcf7a68",
+    "seller_state": "SP",
+    "orders": 54,
+    "late_orders": 4,
+    "late_rate": 7.41,
+    "late_dispatch_rate": 33.33,
+    "seller_days": 5.76,
+    "late_low_rated": 2,
+    "avg_review_score": 4.15
+   },
+   {
+    "seller_id": "e26901d5ab434ce92fd9b5c256820a4e",
+    "seller_state": "SP",
+    "orders": 196,
+    "late_orders": 3,
+    "late_rate": 1.53,
+    "late_dispatch_rate": 2.04,
+    "seller_days": 2.45,
+    "late_low_rated": 2,
+    "avg_review_score": 4.2
+   },
+   {
+    "seller_id": "e8b3a3a38279a82f0e5d006d5e5b7d2c",
+    "seller_state": "PR",
+    "orders": 79,
+    "late_orders": 3,
+    "late_rate": 3.8,
+    "late_dispatch_rate": 15.19,
+    "seller_days": 5.89,
+    "late_low_rated": 2,
+    "avg_review_score": 4.05
+   },
+   {
+    "seller_id": "ebd2d60905fb58271facef5596b620d3",
+    "seller_state": "SP",
+    "orders": 80,
+    "late_orders": 3,
+    "late_rate": 3.75,
+    "late_dispatch_rate": 5.0,
+    "seller_days": 1.36,
+    "late_low_rated": 2,
+    "avg_review_score": 4.24
+   },
+   {
+    "seller_id": "f214d28e8d8e3ef068748498ccc2f813",
+    "seller_state": "SP",
+    "orders": 51,
+    "late_orders": 4,
+    "late_rate": 7.84,
+    "late_dispatch_rate": 7.84,
+    "seller_days": 2.53,
+    "late_low_rated": 2,
+    "avg_review_score": 4.26
+   },
+   {
+    "seller_id": "0432ead42b6c8a0bdf68154add917fdf",
+    "seller_state": "SP",
+    "orders": 78,
+    "late_orders": 2,
+    "late_rate": 2.56,
+    "late_dispatch_rate": 1.28,
+    "seller_days": 1.31,
+    "late_low_rated": 1,
+    "avg_review_score": 4.62
+   },
+   {
+    "seller_id": "0509040ea3fe50071181bbc359eb7738",
+    "seller_state": "MG",
+    "orders": 87,
+    "late_orders": 4,
+    "late_rate": 4.6,
+    "late_dispatch_rate": 4.6,
+    "seller_days": 1.8,
+    "late_low_rated": 1,
+    "avg_review_score": 4.48
+   },
+   {
+    "seller_id": "05ff92fedb5be47920fea08e501238b9",
+    "seller_state": "RS",
+    "orders": 57,
+    "late_orders": 2,
+    "late_rate": 3.51,
+    "late_dispatch_rate": 1.75,
+    "seller_days": 2.35,
+    "late_low_rated": 1,
+    "avg_review_score": 4.32
+   },
+   {
+    "seller_id": "062ce95fa2ad4dfaedfc79260130565f",
+    "seller_state": "RS",
+    "orders": 52,
+    "late_orders": 2,
+    "late_rate": 3.85,
+    "late_dispatch_rate": 21.15,
+    "seller_days": 5.36,
+    "late_low_rated": 1,
+    "avg_review_score": 4.1
+   },
+   {
+    "seller_id": "066a6914e1ebf3ea95a216c73a986b91",
+    "seller_state": "PR",
+    "orders": 64,
+    "late_orders": 2,
+    "late_rate": 3.13,
+    "late_dispatch_rate": 12.5,
+    "seller_days": 3.1,
+    "late_low_rated": 1,
+    "avg_review_score": 4.14
+   },
+   {
+    "seller_id": "0bae85eb84b9fb3bd773911e89288d54",
+    "seller_state": "SP",
+    "orders": 130,
+    "late_orders": 1,
+    "late_rate": 0.77,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.06,
+    "late_low_rated": 1,
+    "avg_review_score": 4.32
+   },
+   {
+    "seller_id": "0df3984f9dfb3d49ac6366acbd3bbb85",
+    "seller_state": "MG",
+    "orders": 83,
+    "late_orders": 1,
+    "late_rate": 1.2,
+    "late_dispatch_rate": 2.41,
+    "seller_days": 2.33,
+    "late_low_rated": 1,
+    "avg_review_score": 4.46
+   },
+   {
+    "seller_id": "0ea22c1cfbdc755f86b9b54b39c16043",
+    "seller_state": "MG",
+    "orders": 219,
+    "late_orders": 2,
+    "late_rate": 0.91,
+    "late_dispatch_rate": 1.37,
+    "seller_days": 1.51,
+    "late_low_rated": 1,
+    "avg_review_score": 4.5
+   },
+   {
+    "seller_id": "12b9676b00f60f3b700e83af21824c0e",
+    "seller_state": "RS",
+    "orders": 133,
+    "late_orders": 1,
+    "late_rate": 0.75,
+    "late_dispatch_rate": 0.75,
+    "seller_days": 4.12,
+    "late_low_rated": 1,
+    "avg_review_score": 4.55
+   },
+   {
+    "seller_id": "17a053fcb14bd219540cbde0df490be0",
+    "seller_state": "SP",
+    "orders": 122,
+    "late_orders": 7,
+    "late_rate": 5.74,
+    "late_dispatch_rate": 17.21,
+    "seller_days": 3.22,
+    "late_low_rated": 1,
+    "avg_review_score": 4.31
+   },
+   {
+    "seller_id": "289cdb325fb7e7f891c38608bf9e0962",
+    "seller_state": "SP",
+    "orders": 103,
+    "late_orders": 2,
+    "late_rate": 1.94,
+    "late_dispatch_rate": 0.97,
+    "seller_days": 1.28,
+    "late_low_rated": 1,
+    "avg_review_score": 4.64
+   },
+   {
+    "seller_id": "2dee2ce60de9709b1a24083217181a1f",
+    "seller_state": "MT",
+    "orders": 54,
+    "late_orders": 1,
+    "late_rate": 1.85,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.69,
+    "late_low_rated": 1,
+    "avg_review_score": 4.43
+   },
+   {
+    "seller_id": "3078096983cf766a32a06257648502d1",
+    "seller_state": "SP",
+    "orders": 56,
+    "late_orders": 2,
+    "late_rate": 3.57,
+    "late_dispatch_rate": 1.79,
+    "seller_days": 1.56,
+    "late_low_rated": 1,
+    "avg_review_score": 4.3
+   },
+   {
+    "seller_id": "48162d548f5b1b11b9d29d1e01f75a61",
+    "seller_state": "SP",
+    "orders": 64,
+    "late_orders": 1,
+    "late_rate": 1.56,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.23,
+    "late_low_rated": 1,
+    "avg_review_score": 4.08
+   },
+   {
+    "seller_id": "4992e76a42cb3aad7a7047e0d3d7e729",
+    "seller_state": "SP",
+    "orders": 52,
+    "late_orders": 3,
+    "late_rate": 5.77,
+    "late_dispatch_rate": 3.85,
+    "seller_days": 1.31,
+    "late_low_rated": 1,
+    "avg_review_score": 3.94
+   },
+   {
+    "seller_id": "5c243662ce92d84573bfaff24c3e3700",
+    "seller_state": "SP",
+    "orders": 98,
+    "late_orders": 1,
+    "late_rate": 1.02,
+    "late_dispatch_rate": 5.1,
+    "seller_days": 2.86,
+    "late_low_rated": 1,
+    "avg_review_score": 4.14
+   },
+   {
+    "seller_id": "5f1dc28029d2c244352a68107ec2b542",
+    "seller_state": "SP",
+    "orders": 60,
+    "late_orders": 1,
+    "late_rate": 1.67,
+    "late_dispatch_rate": 10.0,
+    "seller_days": 3.22,
+    "late_low_rated": 1,
+    "avg_review_score": 4.47
+   },
+   {
+    "seller_id": "612170e34b97004b3ba37eae81836b4c",
+    "seller_state": "RS",
+    "orders": 106,
+    "late_orders": 1,
+    "late_rate": 0.94,
+    "late_dispatch_rate": 2.83,
+    "seller_days": 4.58,
+    "late_low_rated": 1,
+    "avg_review_score": 4.43
+   },
+   {
+    "seller_id": "6c7d50c24b3ccd2fd83b44d8bb34e073",
+    "seller_state": "SP",
+    "orders": 102,
+    "late_orders": 2,
+    "late_rate": 1.96,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 2.34,
+    "late_low_rated": 1,
+    "avg_review_score": 4.6
+   },
+   {
+    "seller_id": "7202e2ba20579a9bd1acb29e61fe71f6",
+    "seller_state": "SP",
+    "orders": 51,
+    "late_orders": 2,
+    "late_rate": 3.92,
+    "late_dispatch_rate": 3.92,
+    "seller_days": 1.21,
+    "late_low_rated": 1,
+    "avg_review_score": 3.98
+   },
+   {
+    "seller_id": "750303a20e9c56b2a6bc45cdce0b897d",
+    "seller_state": "GO",
+    "orders": 53,
+    "late_orders": 2,
+    "late_rate": 3.77,
+    "late_dispatch_rate": 1.89,
+    "seller_days": 1.13,
+    "late_low_rated": 1,
+    "avg_review_score": 4.3
+   },
+   {
+    "seller_id": "80e6699fe29150b372a0c8a1ebf7dcc8",
+    "seller_state": "PR",
+    "orders": 94,
+    "late_orders": 3,
+    "late_rate": 3.19,
+    "late_dispatch_rate": 3.19,
+    "seller_days": 1.54,
+    "late_low_rated": 1,
+    "avg_review_score": 4.41
+   },
+   {
+    "seller_id": "822166ed1e47908f7cfb49946d03c726",
+    "seller_state": "RJ",
+    "orders": 62,
+    "late_orders": 1,
+    "late_rate": 1.61,
+    "late_dispatch_rate": 14.52,
+    "seller_days": 3.21,
+    "late_low_rated": 1,
+    "avg_review_score": 4.07
+   },
+   {
+    "seller_id": "834f3294fba9f932f56edc879193f925",
+    "seller_state": "SP",
+    "orders": 65,
+    "late_orders": 4,
+    "late_rate": 6.15,
+    "late_dispatch_rate": 6.15,
+    "seller_days": 2.55,
+    "late_low_rated": 1,
+    "avg_review_score": 4.55
+   },
+   {
+    "seller_id": "8a130737016f838139d31878787a39c9",
+    "seller_state": "SP",
+    "orders": 56,
+    "late_orders": 4,
+    "late_rate": 7.14,
+    "late_dispatch_rate": 5.36,
+    "seller_days": 1.97,
+    "late_low_rated": 1,
+    "avg_review_score": 4.45
+   },
+   {
+    "seller_id": "8bb48dc19fccaa8613b6229bf7f452a2",
+    "seller_state": "SP",
+    "orders": 79,
+    "late_orders": 2,
+    "late_rate": 2.53,
+    "late_dispatch_rate": 2.53,
+    "seller_days": 1.95,
+    "late_low_rated": 1,
+    "avg_review_score": 4.48
+   },
+   {
+    "seller_id": "91f848e9f4be368f4318775aac733370",
+    "seller_state": "SP",
+    "orders": 60,
+    "late_orders": 1,
+    "late_rate": 1.67,
+    "late_dispatch_rate": 1.67,
+    "seller_days": 1.29,
+    "late_low_rated": 1,
+    "avg_review_score": 4.4
+   },
+   {
+    "seller_id": "96493fab2fbb13a14d0c0e8772eef5c3",
+    "seller_state": "SP",
+    "orders": 63,
+    "late_orders": 4,
+    "late_rate": 6.35,
+    "late_dispatch_rate": 25.4,
+    "seller_days": 4.41,
+    "late_low_rated": 1,
+    "avg_review_score": 4.06
+   },
+   {
+    "seller_id": "a5cba26a62b8b4d0145b68b841e62e7f",
+    "seller_state": "PR",
+    "orders": 53,
+    "late_orders": 1,
+    "late_rate": 1.89,
+    "late_dispatch_rate": 13.21,
+    "seller_days": 3.71,
+    "late_low_rated": 1,
+    "avg_review_score": 4.57
+   },
+   {
+    "seller_id": "aced59e9b31ef866a94f9e7f29d8d418",
+    "seller_state": "SP",
+    "orders": 57,
+    "late_orders": 2,
+    "late_rate": 3.51,
+    "late_dispatch_rate": 3.51,
+    "seller_days": 2.19,
+    "late_low_rated": 1,
+    "avg_review_score": 4.49
+   },
+   {
+    "seller_id": "b4ffb71f0cb1b1c3d63fad021ecf93e1",
+    "seller_state": "SP",
+    "orders": 139,
+    "late_orders": 3,
+    "late_rate": 2.16,
+    "late_dispatch_rate": 1.44,
+    "seller_days": 1.36,
+    "late_low_rated": 1,
+    "avg_review_score": 4.28
+   },
+   {
+    "seller_id": "bd23da7354813347129d751591d1a6e2",
+    "seller_state": "SP",
+    "orders": 83,
+    "late_orders": 2,
+    "late_rate": 2.41,
+    "late_dispatch_rate": 3.61,
+    "seller_days": 1.82,
+    "late_low_rated": 1,
+    "avg_review_score": 4.15
+   },
+   {
+    "seller_id": "ca3bd7cd9f149df75950150d010fe4a2",
+    "seller_state": "SP",
+    "orders": 67,
+    "late_orders": 1,
+    "late_rate": 1.49,
+    "late_dispatch_rate": 11.94,
+    "seller_days": 5.49,
+    "late_low_rated": 1,
+    "avg_review_score": 4.1
+   },
+   {
+    "seller_id": "cce6ab8d1682639fe45ab70234f1665f",
+    "seller_state": "SP",
+    "orders": 61,
+    "late_orders": 2,
+    "late_rate": 3.28,
+    "late_dispatch_rate": 13.11,
+    "seller_days": 6.67,
+    "late_low_rated": 1,
+    "avg_review_score": 4.51
+   },
+   {
+    "seller_id": "ce27a3cc3c8cc1ea79d11e561e9bebb6",
+    "seller_state": "SP",
+    "orders": 122,
+    "late_orders": 2,
+    "late_rate": 1.64,
+    "late_dispatch_rate": 3.28,
+    "seller_days": 2.85,
+    "late_low_rated": 1,
+    "avg_review_score": 4.19
+   },
+   {
+    "seller_id": "d12c926d74ceff0a90a21184466ce161",
+    "seller_state": "SP",
+    "orders": 74,
+    "late_orders": 1,
+    "late_rate": 1.35,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.3,
+    "late_low_rated": 1,
+    "avg_review_score": 4.39
+   },
+   {
+    "seller_id": "d650b663c3b5f6fb392b6326366efa9a",
+    "seller_state": "SP",
+    "orders": 56,
+    "late_orders": 3,
+    "late_rate": 5.36,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.49,
+    "late_low_rated": 1,
+    "avg_review_score": 4.43
+   },
+   {
+    "seller_id": "d921b68bf747894be13a97ae52b0f386",
+    "seller_state": "MG",
+    "orders": 76,
+    "late_orders": 1,
+    "late_rate": 1.32,
+    "late_dispatch_rate": 2.63,
+    "seller_days": 1.25,
+    "late_low_rated": 1,
+    "avg_review_score": 4.61
+   },
+   {
+    "seller_id": "d94a40fd42351c259927028d163af842",
+    "seller_state": "MG",
+    "orders": 93,
+    "late_orders": 3,
+    "late_rate": 3.23,
+    "late_dispatch_rate": 7.53,
+    "seller_days": 2.63,
+    "late_low_rated": 1,
+    "avg_review_score": 4.33
+   },
+   {
+    "seller_id": "d98eec89afa3380e14463da2aabaea72",
+    "seller_state": "RS",
+    "orders": 164,
+    "late_orders": 4,
+    "late_rate": 2.44,
+    "late_dispatch_rate": 5.49,
+    "seller_days": 2.23,
+    "late_low_rated": 1,
+    "avg_review_score": 4.41
+   },
+   {
+    "seller_id": "dbd66278cbfe1aa1000f90a217ca4695",
+    "seller_state": "SP",
+    "orders": 83,
+    "late_orders": 3,
+    "late_rate": 3.61,
+    "late_dispatch_rate": 1.2,
+    "seller_days": 0.94,
+    "late_low_rated": 1,
+    "avg_review_score": 4.54
+   },
+   {
+    "seller_id": "dfa0c4c6229ab200a4a1336b4d7128ff",
+    "seller_state": "SC",
+    "orders": 72,
+    "late_orders": 1,
+    "late_rate": 1.39,
+    "late_dispatch_rate": 1.39,
+    "seller_days": 0.78,
+    "late_low_rated": 1,
+    "avg_review_score": 4.15
+   },
+   {
+    "seller_id": "e333046ce6517bd8bb510291d44f0130",
+    "seller_state": "SP",
+    "orders": 66,
+    "late_orders": 3,
+    "late_rate": 4.55,
+    "late_dispatch_rate": 1.52,
+    "seller_days": 1.59,
+    "late_low_rated": 1,
+    "avg_review_score": 4.41
+   },
+   {
+    "seller_id": "eeb6de78f79159600292e314a77cbd18",
+    "seller_state": "SC",
+    "orders": 82,
+    "late_orders": 3,
+    "late_rate": 3.66,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.05,
+    "late_low_rated": 1,
+    "avg_review_score": 4.44
+   },
+   {
+    "seller_id": "fcb5ace8bcc92f75707dc0f01a27d269",
+    "seller_state": "SP",
+    "orders": 58,
+    "late_orders": 2,
+    "late_rate": 3.45,
+    "late_dispatch_rate": 12.07,
+    "seller_days": 3.61,
+    "late_low_rated": 1,
+    "avg_review_score": 4.04
+   },
+   {
+    "seller_id": "ff063b022a9a0aab91bad2c9088760b7",
+    "seller_state": "SP",
+    "orders": 91,
+    "late_orders": 3,
+    "late_rate": 3.3,
+    "late_dispatch_rate": 5.49,
+    "seller_days": 1.65,
+    "late_low_rated": 1,
+    "avg_review_score": 4.38
+   },
+   {
+    "seller_id": "06e5eefc71ec47ae763c5c6f8db7064f",
+    "seller_state": "RS",
+    "orders": 88,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 6.82,
+    "seller_days": 1.89,
+    "late_low_rated": 0,
+    "avg_review_score": 3.95
+   },
+   {
+    "seller_id": "080199a181c46c657dc5aa235411be3b",
+    "seller_state": "SP",
+    "orders": 79,
+    "late_orders": 1,
+    "late_rate": 1.27,
+    "late_dispatch_rate": 2.53,
+    "seller_days": 2.08,
+    "late_low_rated": 0,
+    "avg_review_score": 4.62
+   },
+   {
+    "seller_id": "1127b7f2594683f2510f1c2c834a486b",
+    "seller_state": "SP",
+    "orders": 108,
+    "late_orders": 2,
+    "late_rate": 1.85,
+    "late_dispatch_rate": 2.78,
+    "seller_days": 2.09,
+    "late_low_rated": 0,
+    "avg_review_score": 4.24
+   },
+   {
+    "seller_id": "116ccb1a1604bc88e4d234a8c23f33de",
+    "seller_state": "SP",
+    "orders": 59,
+    "late_orders": 2,
+    "late_rate": 3.39,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.35,
+    "late_low_rated": 0,
+    "avg_review_score": 4.69
+   },
+   {
+    "seller_id": "17ca9b9e9b9ef8fdb529001b49ebb50f",
+    "seller_state": "MG",
+    "orders": 112,
+    "late_orders": 1,
+    "late_rate": 0.89,
+    "late_dispatch_rate": 8.93,
+    "seller_days": 1.54,
+    "late_low_rated": 0,
+    "avg_review_score": 4.08
+   },
+   {
+    "seller_id": "1838dd9b8977065acf51d95e0053ea7a",
+    "seller_state": "MG",
+    "orders": 62,
+    "late_orders": 2,
+    "late_rate": 3.23,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.2,
+    "late_low_rated": 0,
+    "avg_review_score": 4.37
+   },
+   {
+    "seller_id": "1b8356dabde1d35e17cef975c3f82730",
+    "seller_state": "SP",
+    "orders": 55,
+    "late_orders": 1,
+    "late_rate": 1.82,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.43,
+    "late_low_rated": 0,
+    "avg_review_score": 4.22
+   },
+   {
+    "seller_id": "25cf099de44674fde97473224f9d59ab",
+    "seller_state": "SP",
+    "orders": 50,
+    "late_orders": 2,
+    "late_rate": 4.0,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.44,
+    "late_low_rated": 0,
+    "avg_review_score": 4.33
+   },
+   {
+    "seller_id": "2b3e4a2a3ea8e01938cabda2a3e5cc79",
+    "seller_state": "SP",
+    "orders": 51,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 5.88,
+    "seller_days": 2.41,
+    "late_low_rated": 0,
+    "avg_review_score": 4.43
+   },
+   {
+    "seller_id": "3504c0cb71d7fa48d967e0e4c94d59d9",
+    "seller_state": "SP",
+    "orders": 52,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.62,
+    "late_low_rated": 0,
+    "avg_review_score": 4.48
+   },
+   {
+    "seller_id": "376a891762bbdecbc02b4b6adec3fdda",
+    "seller_state": "GO",
+    "orders": 57,
+    "late_orders": 2,
+    "late_rate": 3.51,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.16,
+    "late_low_rated": 0,
+    "avg_review_score": 4.67
+   },
+   {
+    "seller_id": "3bdff180c7e1f6551a643b99c265a120",
+    "seller_state": "SP",
+    "orders": 56,
+    "late_orders": 1,
+    "late_rate": 1.79,
+    "late_dispatch_rate": 1.79,
+    "seller_days": 1.72,
+    "late_low_rated": 0,
+    "avg_review_score": 4.25
+   },
+   {
+    "seller_id": "516e7738bd8f735ac19a010ee5450d8d",
+    "seller_state": "RJ",
+    "orders": 72,
+    "late_orders": 2,
+    "late_rate": 2.78,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.31,
+    "late_low_rated": 0,
+    "avg_review_score": 4.69
+   },
+   {
+    "seller_id": "520b493b57809f446cb0a233bb3e25c7",
+    "seller_state": "SP",
+    "orders": 62,
+    "late_orders": 1,
+    "late_rate": 1.61,
+    "late_dispatch_rate": 3.23,
+    "seller_days": 1.6,
+    "late_low_rated": 0,
+    "avg_review_score": 4.35
+   },
+   {
+    "seller_id": "530ec6109d11eaaf87999465c6afee01",
+    "seller_state": "PR",
+    "orders": 94,
+    "late_orders": 1,
+    "late_rate": 1.06,
+    "late_dispatch_rate": 6.38,
+    "seller_days": 1.71,
+    "late_low_rated": 0,
+    "avg_review_score": 4.34
+   },
+   {
+    "seller_id": "57e632711dec9ec14ca7546769483e7e",
+    "seller_state": "SC",
+    "orders": 60,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.26,
+    "late_low_rated": 0,
+    "avg_review_score": 4.43
+   },
+   {
+    "seller_id": "582d4f8675b945722eda7c0cb61ba4c7",
+    "seller_state": "SP",
+    "orders": 53,
+    "late_orders": 1,
+    "late_rate": 1.89,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.22,
+    "late_low_rated": 0,
+    "avg_review_score": 4.25
+   },
+   {
+    "seller_id": "609e1a9a6c2539919b8205cf7c4e6ff0",
+    "seller_state": "SC",
+    "orders": 78,
+    "late_orders": 1,
+    "late_rate": 1.28,
+    "late_dispatch_rate": 10.26,
+    "seller_days": 1.99,
+    "late_low_rated": 0,
+    "avg_review_score": 3.97
+   },
+   {
+    "seller_id": "6c177e38df6d3f34182b1f1d427231bf",
+    "seller_state": "PR",
+    "orders": 53,
+    "late_orders": 1,
+    "late_rate": 1.89,
+    "late_dispatch_rate": 33.96,
+    "seller_days": 6.35,
+    "late_low_rated": 0,
+    "avg_review_score": 4.15
+   },
+   {
+    "seller_id": "6cd68b3ed6d59aaa9fece558ad360c0a",
+    "seller_state": "MG",
+    "orders": 145,
+    "late_orders": 2,
+    "late_rate": 1.38,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.63,
+    "late_low_rated": 0,
+    "avg_review_score": 4.46
+   },
+   {
+    "seller_id": "709e16e2b25c7474d980076c6bfc4806",
+    "seller_state": "SP",
+    "orders": 59,
+    "late_orders": 2,
+    "late_rate": 3.39,
+    "late_dispatch_rate": 3.39,
+    "seller_days": 1.6,
+    "late_low_rated": 0,
+    "avg_review_score": 4.51
+   },
+   {
+    "seller_id": "725c32fa80c2faacc4fc88450d27314e",
+    "seller_state": "SP",
+    "orders": 88,
+    "late_orders": 1,
+    "late_rate": 1.14,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 0.84,
+    "late_low_rated": 0,
+    "avg_review_score": 4.52
+   },
+   {
+    "seller_id": "744dac408745240a2c2528fb1b6028f3",
+    "seller_state": "PR",
+    "orders": 77,
+    "late_orders": 1,
+    "late_rate": 1.3,
+    "late_dispatch_rate": 3.9,
+    "seller_days": 1.61,
+    "late_low_rated": 0,
+    "avg_review_score": 4.62
+   },
+   {
+    "seller_id": "8ae520247981aa06bc94abddf5f46d34",
+    "seller_state": "SC",
+    "orders": 65,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.06,
+    "late_low_rated": 0,
+    "avg_review_score": 4.45
+   },
+   {
+    "seller_id": "8c16d1f32a54d92897cc437244442e1b",
+    "seller_state": "SC",
+    "orders": 106,
+    "late_orders": 1,
+    "late_rate": 0.94,
+    "late_dispatch_rate": 1.89,
+    "seller_days": 1.54,
+    "late_low_rated": 0,
+    "avg_review_score": 4.4
+   },
+   {
+    "seller_id": "9616352088dcf83a7c06637f4ebf1c80",
+    "seller_state": "PR",
+    "orders": 91,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 4.4,
+    "seller_days": 3.24,
+    "late_low_rated": 0,
+    "avg_review_score": 4.35
+   },
+   {
+    "seller_id": "966cb4760537b1404caedd472cc610a5",
+    "seller_state": "SP",
+    "orders": 66,
+    "late_orders": 2,
+    "late_rate": 3.03,
+    "late_dispatch_rate": 4.55,
+    "seller_days": 1.73,
+    "late_low_rated": 0,
+    "avg_review_score": 4.12
+   },
+   {
+    "seller_id": "9d5a9018aee56acb367ba9c3f05d1d6a",
+    "seller_state": "GO",
+    "orders": 65,
+    "late_orders": 1,
+    "late_rate": 1.54,
+    "late_dispatch_rate": 16.92,
+    "seller_days": 3.91,
+    "late_low_rated": 0,
+    "avg_review_score": 4.49
+   },
+   {
+    "seller_id": "ac3508719a1d8f5b7614b798f70af136",
+    "seller_state": "RS",
+    "orders": 99,
+    "late_orders": 2,
+    "late_rate": 2.02,
+    "late_dispatch_rate": 1.01,
+    "seller_days": 1.22,
+    "late_low_rated": 0,
+    "avg_review_score": 4.63
+   },
+   {
+    "seller_id": "b372ee768ed69e46ca8cdbd267aa7a38",
+    "seller_state": "SP",
+    "orders": 63,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 1.62,
+    "late_low_rated": 0,
+    "avg_review_score": 4.43
+   },
+   {
+    "seller_id": "b6d44737c043328708f6749c2dbe50bd",
+    "seller_state": "SP",
+    "orders": 56,
+    "late_orders": 3,
+    "late_rate": 5.36,
+    "late_dispatch_rate": 1.79,
+    "seller_days": 1.59,
+    "late_low_rated": 0,
+    "avg_review_score": 4.66
+   },
+   {
+    "seller_id": "cb8bcce248bb1fb274ba762d8b971456",
+    "seller_state": "MG",
+    "orders": 65,
+    "late_orders": 1,
+    "late_rate": 1.54,
+    "late_dispatch_rate": 1.54,
+    "seller_days": 1.57,
+    "late_low_rated": 0,
+    "avg_review_score": 4.32
+   },
+   {
+    "seller_id": "cc63f0dd2acba93ffed4fe9f8e0321fa",
+    "seller_state": "SP",
+    "orders": 55,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 5.45,
+    "seller_days": 1.66,
+    "late_low_rated": 0,
+    "avg_review_score": 4.09
+   },
+   {
+    "seller_id": "d13e50eaa47b4cbe9eb81465865d8cfc",
+    "seller_state": "SP",
+    "orders": 66,
+    "late_orders": 6,
+    "late_rate": 9.09,
+    "late_dispatch_rate": 13.64,
+    "seller_days": 1.25,
+    "late_low_rated": 0,
+    "avg_review_score": 4.82
+   },
+   {
+    "seller_id": "d566c37fa119d5e66c4e9052e83ee4ea",
+    "seller_state": "SP",
+    "orders": 64,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 1.56,
+    "seller_days": 1.04,
+    "late_low_rated": 0,
+    "avg_review_score": 4.68
+   },
+   {
+    "seller_id": "d57e18d5f73c7ccb7f7339b61166898d",
+    "seller_state": "SP",
+    "orders": 60,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 1.67,
+    "seller_days": 1.4,
+    "late_low_rated": 0,
+    "avg_review_score": 4.45
+   },
+   {
+    "seller_id": "d9a84e1403de8da0c3aa531d6d108ba6",
+    "seller_state": "SP",
+    "orders": 51,
+    "late_orders": 3,
+    "late_rate": 5.88,
+    "late_dispatch_rate": 0.0,
+    "seller_days": 0.96,
+    "late_low_rated": 0,
+    "avg_review_score": 4.73
+   },
+   {
+    "seller_id": "e882b2a25a10b9c057cc49695f222c19",
+    "seller_state": "RJ",
+    "orders": 57,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 10.53,
+    "seller_days": 3.18,
+    "late_low_rated": 0,
+    "avg_review_score": 4.58
+   },
+   {
+    "seller_id": "f3b80352b986ab4d1057a4b724be19d0",
+    "seller_state": "DF",
+    "orders": 86,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 1.16,
+    "seller_days": 2.23,
+    "late_low_rated": 0,
+    "avg_review_score": 4.21
+   },
+   {
+    "seller_id": "fa1a9dec3a9940c072684a46728bf1fc",
+    "seller_state": "SC",
+    "orders": 51,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 35.29,
+    "seller_days": 4.77,
+    "late_low_rated": 0,
+    "avg_review_score": 4.24
+   },
+   {
+    "seller_id": "fc906263ca5083d09dce42fe02247800",
+    "seller_state": "MG",
+    "orders": 111,
+    "late_orders": 0,
+    "late_rate": 0.0,
+    "late_dispatch_rate": 0.9,
+    "seller_days": 1.77,
+    "late_low_rated": 0,
+    "avg_review_score": 4.4
+   },
+   {
+    "seller_id": "febab0275244b9a49a623f0bd613ca2f",
+    "seller_state": "SP",
+    "orders": 98,
+    "late_orders": 4,
+    "late_rate": 4.08,
+    "late_dispatch_rate": 1.02,
+    "seller_days": 1.25,
+    "late_low_rated": 0,
+    "avg_review_score": 4.51
+   }
+  ],
+  "categories": [
+   {
+    "category": "baby",
+    "orders": 2761,
+    "late_rate": 8.11,
+    "low_rating_rate": 13.76,
+    "late_low_rated": 147
+   },
+   {
+    "category": "office_furniture",
+    "orders": 1251,
+    "late_rate": 8.07,
+    "low_rating_rate": 21.92,
+    "late_low_rated": 61
+   },
+   {
+    "category": "electronics",
+    "orders": 2502,
+    "late_rate": 7.67,
+    "low_rating_rate": 13.05,
+    "late_low_rated": 114
+   },
+   {
+    "category": "musical_instruments",
+    "orders": 608,
+    "late_rate": 7.57,
+    "low_rating_rate": 11.46,
+    "late_low_rated": 32
+   },
+   {
+    "category": "health_beauty",
+    "orders": 8613,
+    "late_rate": 7.54,
+    "low_rating_rate": 11.32,
+    "late_low_rated": 385
+   },
+   {
+    "category": "bed_bath_table",
+    "orders": 9184,
+    "late_rate": 7.48,
+    "low_rating_rate": 15.83,
+    "late_low_rated": 430
+   },
+   {
+    "category": "construction_tools_construction",
+    "orders": 724,
+    "late_rate": 7.46,
+    "low_rating_rate": 12.66,
+    "late_low_rated": 34
+   },
+   {
+    "category": "watches_gifts",
+    "orders": 5476,
+    "late_rate": 7.41,
+    "low_rating_rate": 13.65,
+    "late_low_rated": 247
+   },
+   {
+    "category": "auto",
+    "orders": 3792,
+    "late_rate": 7.33,
+    "low_rating_rate": 12.8,
+    "late_low_rated": 166
+   },
+   {
+    "category": "furniture_decor",
+    "orders": 6188,
+    "late_rate": 7.24,
+    "low_rating_rate": 14.85,
+    "late_low_rated": 268
+   },
+   {
+    "category": "unknown",
+    "orders": 1358,
+    "late_rate": 7.14,
+    "low_rating_rate": 16.6,
+    "late_low_rated": 66
+   },
+   {
+    "category": "telephony",
+    "orders": 4073,
+    "late_rate": 7.14,
+    "low_rating_rate": 13.93,
+    "late_low_rated": 160
+   },
+   {
+    "category": "garden_tools",
+    "orders": 3400,
+    "late_rate": 6.62,
+    "low_rating_rate": 11.74,
+    "late_low_rated": 139
+   },
+   {
+    "category": "stationery",
+    "orders": 2244,
+    "late_rate": 6.6,
+    "low_rating_rate": 9.68,
+    "late_low_rated": 91
+   },
+   {
+    "category": "sports_leisure",
+    "orders": 7492,
+    "late_rate": 6.59,
+    "low_rating_rate": 11.2,
+    "late_low_rated": 316
+   },
+   {
+    "category": "perfumery",
+    "orders": 3069,
+    "late_rate": 6.58,
+    "low_rating_rate": 11.57,
+    "late_low_rated": 127
+   },
+   {
+    "category": "toys",
+    "orders": 3787,
+    "late_rate": 6.42,
+    "low_rating_rate": 11.31,
+    "late_low_rated": 157
+   },
+   {
+    "category": "computers_accessories",
+    "orders": 6511,
+    "late_rate": 6.4,
+    "low_rating_rate": 14.51,
+    "late_low_rated": 251
+   },
+   {
+    "category": "consoles_games",
+    "orders": 1013,
+    "late_rate": 6.12,
+    "low_rating_rate": 11.06,
+    "late_low_rated": 36
+   },
+   {
+    "category": "cool_stuff",
+    "orders": 3530,
+    "late_rate": 5.92,
+    "low_rating_rate": 10.91,
+    "late_low_rated": 129
+   },
+   {
+    "category": "fashion_bags_accessories",
+    "orders": 1811,
+    "late_rate": 5.58,
+    "low_rating_rate": 10.09,
+    "late_low_rated": 62
+   },
+   {
+    "category": "housewares",
+    "orders": 5680,
+    "late_rate": 5.42,
+    "low_rating_rate": 11.57,
+    "late_low_rated": 186
+   },
+   {
+    "category": "pet_shop",
+    "orders": 1682,
+    "late_rate": 5.05,
+    "low_rating_rate": 10.57,
+    "late_low_rated": 50
+   },
+   {
+    "category": "small_appliances",
+    "orders": 606,
+    "late_rate": 4.79,
+    "low_rating_rate": 11.31,
+    "late_low_rated": 13
+   },
+   {
+    "category": "home_appliances",
+    "orders": 747,
+    "late_rate": 4.42,
+    "low_rating_rate": 11.02,
+    "late_low_rated": 20
+   },
+   {
+    "category": "luggage_accessories",
+    "orders": 1012,
+    "late_rate": 4.25,
+    "low_rating_rate": 8.13,
+    "late_low_rated": 26
+   }
+  ],
+  "states": [
+   {
+    "state": "AL",
+    "orders": 397,
+    "promised_days": 33.21,
+    "actual_days": 24.54,
+    "buffer_days": 8.67,
+    "p90_actual_days": 40.42,
+    "promise_minus_p90": -7.21,
+    "late_rate": 21.41,
+    "avg_delay_days": 9.54
+   },
+   {
+    "state": "MA",
+    "orders": 717,
+    "promised_days": 31.08,
+    "actual_days": 21.57,
+    "buffer_days": 9.51,
+    "p90_actual_days": 34.35,
+    "promise_minus_p90": -3.27,
+    "late_rate": 17.43,
+    "avg_delay_days": 10.5
+   },
+   {
+    "state": "SE",
+    "orders": 335,
+    "promised_days": 31.48,
+    "actual_days": 21.52,
+    "buffer_days": 9.96,
+    "p90_actual_days": 35.46,
+    "promise_minus_p90": -3.98,
+    "late_rate": 15.22,
+    "avg_delay_days": 16.2
+   },
+   {
+    "state": "PI",
+    "orders": 476,
+    "promised_days": 30.7,
+    "actual_days": 19.46,
+    "buffer_days": 11.24,
+    "p90_actual_days": 30.21,
+    "promise_minus_p90": 0.49,
+    "late_rate": 13.87,
+    "avg_delay_days": 13.35
+   },
+   {
+    "state": "CE",
+    "orders": 1279,
+    "promised_days": 32.0,
+    "actual_days": 21.27,
+    "buffer_days": 10.74,
+    "p90_actual_days": 34.73,
+    "promise_minus_p90": -2.73,
+    "late_rate": 13.76,
+    "avg_delay_days": 15.18
+   },
+   {
+    "state": "BA",
+    "orders": 3256,
+    "promised_days": 30.07,
+    "actual_days": 19.34,
+    "buffer_days": 10.74,
+    "p90_actual_days": 31.84,
+    "promise_minus_p90": -1.77,
+    "late_rate": 12.16,
+    "avg_delay_days": 12.02
+   },
+   {
+    "state": "RJ",
+    "orders": 12350,
+    "promised_days": 27.0,
+    "actual_days": 15.31,
+    "buffer_days": 11.69,
+    "p90_actual_days": 29.1,
+    "promise_minus_p90": -2.1,
+    "late_rate": 12.11,
+    "avg_delay_days": 13.52
+   },
+   {
+    "state": "PA",
+    "orders": 946,
+    "promised_days": 37.79,
+    "actual_days": 23.77,
+    "buffer_days": 14.02,
+    "p90_actual_days": 39.36,
+    "promise_minus_p90": -1.57,
+    "late_rate": 11.21,
+    "avg_delay_days": 12.82
+   },
+   {
+    "state": "ES",
+    "orders": 1995,
+    "promised_days": 26.22,
+    "actual_days": 15.79,
+    "buffer_days": 10.43,
+    "p90_actual_days": 25.38,
+    "promise_minus_p90": 0.84,
+    "late_rate": 10.73,
+    "avg_delay_days": 11.3
+   },
+   {
+    "state": "PB",
+    "orders": 517,
+    "promised_days": 33.65,
+    "actual_days": 20.43,
+    "buffer_days": 13.22,
+    "p90_actual_days": 34.96,
+    "promise_minus_p90": -1.31,
+    "late_rate": 10.44,
+    "avg_delay_days": 10.33
+   },
+   {
+    "state": "MS",
+    "orders": 701,
+    "promised_days": 26.6,
+    "actual_days": 15.62,
+    "buffer_days": 10.98,
+    "p90_actual_days": 24.65,
+    "promise_minus_p90": 1.95,
+    "late_rate": 9.7,
+    "avg_delay_days": 8.34
+   },
+   {
+    "state": "PE",
+    "orders": 1593,
+    "promised_days": 31.69,
+    "actual_days": 18.45,
+    "buffer_days": 13.24,
+    "p90_actual_days": 30.92,
+    "promise_minus_p90": 0.77,
+    "late_rate": 9.6,
+    "avg_delay_days": 11.97
+   },
+   {
+    "state": "RN",
+    "orders": 474,
+    "promised_days": 32.87,
+    "actual_days": 19.28,
+    "buffer_days": 13.6,
+    "p90_actual_days": 33.09,
+    "promise_minus_p90": -0.22,
+    "late_rate": 9.28,
+    "avg_delay_days": 14.48
+   },
+   {
+    "state": "SC",
+    "orders": 3546,
+    "promised_days": 26.41,
+    "actual_days": 14.95,
+    "buffer_days": 11.45,
+    "p90_actual_days": 25.81,
+    "promise_minus_p90": 0.6,
+    "late_rate": 8.21,
+    "avg_delay_days": 8.31
+   },
+   {
+    "state": "GO",
+    "orders": 1957,
+    "promised_days": 27.72,
+    "actual_days": 15.61,
+    "buffer_days": 12.12,
+    "p90_actual_days": 24.85,
+    "promise_minus_p90": 2.87,
+    "late_rate": 6.54,
+    "avg_delay_days": 11.37
+   },
+   {
+    "state": "RS",
+    "orders": 5344,
+    "promised_days": 29.16,
+    "actual_days": 15.3,
+    "buffer_days": 13.86,
+    "p90_actual_days": 25.89,
+    "promise_minus_p90": 3.27,
+    "late_rate": 6.08,
+    "avg_delay_days": 10.24
+   },
+   {
+    "state": "MT",
+    "orders": 886,
+    "promised_days": 32.37,
+    "actual_days": 18.06,
+    "buffer_days": 14.31,
+    "p90_actual_days": 27.82,
+    "promise_minus_p90": 4.55,
+    "late_rate": 5.98,
+    "avg_delay_days": 10.64
+   },
+   {
+    "state": "DF",
+    "orders": 2080,
+    "promised_days": 24.95,
+    "actual_days": 12.97,
+    "buffer_days": 11.98,
+    "p90_actual_days": 21.74,
+    "promise_minus_p90": 3.21,
+    "late_rate": 5.67,
+    "avg_delay_days": 7.42
+   },
+   {
+    "state": "MG",
+    "orders": 11354,
+    "promised_days": 25.19,
+    "actual_days": 12.01,
+    "buffer_days": 13.18,
+    "p90_actual_days": 20.2,
+    "promise_minus_p90": 4.99,
+    "late_rate": 4.57,
+    "avg_delay_days": 8.4
+   },
+   {
+    "state": "SP",
+    "orders": 40494,
+    "promised_days": 19.78,
+    "actual_days": 8.76,
+    "buffer_days": 11.01,
+    "p90_actual_days": 15.78,
+    "promise_minus_p90": 4.0,
+    "late_rate": 4.49,
+    "avg_delay_days": 8.33
+   },
+   {
+    "state": "PR",
+    "orders": 4923,
+    "promised_days": 25.25,
+    "actual_days": 11.99,
+    "buffer_days": 13.26,
+    "p90_actual_days": 20.12,
+    "promise_minus_p90": 5.13,
+    "late_rate": 4.04,
+    "avg_delay_days": 8.32
+   }
+  ],
+  "adjusted_gap": [
+   {
+    "strata": 243,
+    "orders_covered": 61632,
+    "on_time_low_rate": 8.95,
+    "late_low_rate_crude": 62.09,
+    "late_low_rate_adjusted": 58.39,
+    "adjusted_gap_pp": 49.44
+   }
+  ],
+  "concentration": [
+   {
+    "rk": 1,
+    "route": "SP -> RJ",
+    "late_low_rated": 838,
+    "cumulative": 838,
+    "cumulative_pct": 21.1
+   },
+   {
+    "rk": 2,
+    "route": "SP -> SP",
+    "late_low_rated": 736,
+    "cumulative": 1574,
+    "cumulative_pct": 39.6
+   },
+   {
+    "rk": 3,
+    "route": "SP -> MG",
+    "late_low_rated": 226,
+    "cumulative": 1800,
+    "cumulative_pct": 45.3
+   },
+   {
+    "rk": 4,
+    "route": "SP -> BA",
+    "late_low_rated": 172,
+    "cumulative": 1972,
+    "cumulative_pct": 49.6
+   },
+   {
+    "rk": 5,
+    "route": "SP -> RS",
+    "late_low_rated": 149,
+    "cumulative": 2121,
+    "cumulative_pct": 53.4
+   },
+   {
+    "rk": 6,
+    "route": "SP -> SC",
+    "late_low_rated": 137,
+    "cumulative": 2258,
+    "cumulative_pct": 56.8
+   },
+   {
+    "rk": 7,
+    "route": "SP -> ES",
+    "late_low_rated": 96,
+    "cumulative": 2354,
+    "cumulative_pct": 59.2
+   },
+   {
+    "rk": 8,
+    "route": "PR -> RJ",
+    "late_low_rated": 86,
+    "cumulative": 2440,
+    "cumulative_pct": 61.4
+   },
+   {
+    "rk": 9,
+    "route": "SP -> CE",
+    "late_low_rated": 85,
+    "cumulative": 2525,
+    "cumulative_pct": 63.6
+   },
+   {
+    "rk": 10,
+    "route": "SP -> PE",
+    "late_low_rated": 76,
+    "cumulative": 2601,
+    "cumulative_pct": 65.5
+   },
+   {
+    "rk": 11,
+    "route": "SP -> PR",
+    "late_low_rated": 74,
+    "cumulative": 2675,
+    "cumulative_pct": 67.3
+   },
+   {
+    "rk": 12,
+    "route": "RJ -> SP",
+    "late_low_rated": 66,
+    "cumulative": 2741,
+    "cumulative_pct": 69.0
+   },
+   {
+    "rk": 13,
+    "route": "SP -> GO",
+    "late_low_rated": 66,
+    "cumulative": 2807,
+    "cumulative_pct": 70.7
+   },
+   {
+    "rk": 14,
+    "route": "SP -> DF",
+    "late_low_rated": 64,
+    "cumulative": 2871,
+    "cumulative_pct": 72.3
+   },
+   {
+    "rk": 15,
+    "route": "PR -> SP",
+    "late_low_rated": 62,
+    "cumulative": 2933,
+    "cumulative_pct": 73.8
+   },
+   {
+    "rk": 16,
+    "route": "SP -> MA",
+    "late_low_rated": 61,
+    "cumulative": 2994,
+    "cumulative_pct": 75.4
+   },
+   {
+    "rk": 17,
+    "route": "MG -> RJ",
+    "late_low_rated": 57,
+    "cumulative": 3051,
+    "cumulative_pct": 76.8
+   },
+   {
+    "rk": 18,
+    "route": "SP -> PA",
+    "late_low_rated": 56,
+    "cumulative": 3107,
+    "cumulative_pct": 78.2
+   },
+   {
+    "rk": 19,
+    "route": "MG -> SP",
+    "late_low_rated": 42,
+    "cumulative": 3149,
+    "cumulative_pct": 79.3
+   },
+   {
+    "rk": 20,
+    "route": "SP -> AL",
+    "late_low_rated": 39,
+    "cumulative": 3188,
+    "cumulative_pct": 80.2
+   }
+  ],
+  "coverage": [
+   {
+    "reason": "shipped",
+    "orders": 1107
+   },
+   {
+    "reason": "canceled",
+    "orders": 625
+   },
+   {
+    "reason": "unavailable",
+    "orders": 609
+   },
+   {
+    "reason": "invoiced",
+    "orders": 314
+   },
+   {
+    "reason": "processing",
+    "orders": 301
+   },
+   {
+    "reason": "delivered but no delivery date",
+    "orders": 8
+   },
+   {
+    "reason": "created",
+    "orders": 5
+   },
+   {
+    "reason": "approved",
+    "orders": 2
+   }
+  ],
+  "quality": [
+   {
+    "source_orders": 99441,
+    "analysed_orders": 96470,
+    "delivered_without_review": 646,
+    "orders_with_duplicate_reviews": 547,
+    "review_ids_reused": 789,
+    "orders_without_items": 775,
+    "multi_seller_orders": 1275,
+    "unusable_seller_stage": 1365,
+    "unusable_carrier_stage": 24,
+    "first_purchase": "2016-09-04 21:15:19",
+    "last_purchase": "2018-10-17 17:30:18"
+   }
+  ],
+  "text_blame": [
+   {
+    "bucket": "on_time",
+    "low_rated_with_text": 6488,
+    "blames_delivery": 1569,
+    "blames_product": 1287,
+    "says_never_arrived": 852,
+    "pct_blames_delivery": 24.18,
+    "pct_blames_product": 19.84,
+    "pct_says_never_arrived": 13.13
+   },
+   {
+    "bucket": "late",
+    "low_rated_with_text": 2747,
+    "blames_delivery": 1918,
+    "blames_product": 116,
+    "says_never_arrived": 1412,
+    "pct_blames_delivery": 69.82,
+    "pct_blames_product": 4.22,
+    "pct_says_never_arrived": 51.4
+   }
+  ],
+  "text_placebo": [
+   {
+    "bucket": "on_time",
+    "high_rated_with_text": 25558,
+    "pct_mentions_delivery": 2.1,
+    "pct_mentions_product": 1.21
+   },
+   {
+    "bucket": "late",
+    "high_rated_with_text": 664,
+    "pct_mentions_delivery": 22.59,
+    "pct_mentions_product": 1.05
+   }
+  ],
+  "policy_frontier": [
+   {
+    "policy": "route p85",
+    "test_orders": 52777,
+    "avg_promised_days": 19.03,
+    "extra_days_quoted": -4.41,
+    "on_time_rate": 87.5,
+    "predicted_low_rating_rate": 15.84,
+    "observed_low_rating_rate": 13.37,
+    "low_rating_change_pp": 2.4,
+    "low_rated_orders_change": 1267
+   },
+   {
+    "policy": "route p90",
+    "test_orders": 52777,
+    "avg_promised_days": 21.59,
+    "extra_days_quoted": -1.84,
+    "on_time_rate": 91.0,
+    "predicted_low_rating_rate": 13.93,
+    "observed_low_rating_rate": 13.37,
+    "low_rating_change_pp": 0.49,
+    "low_rated_orders_change": 259
+   },
+   {
+    "policy": "route p92",
+    "test_orders": 52777,
+    "avg_promised_days": 23.17,
+    "extra_days_quoted": -0.27,
+    "on_time_rate": 92.71,
+    "predicted_low_rating_rate": 13.05,
+    "observed_low_rating_rate": 13.37,
+    "low_rating_change_pp": -0.39,
+    "low_rated_orders_change": -206
+   },
+   {
+    "policy": "actual (flat rule in use)",
+    "test_orders": 52777,
+    "avg_promised_days": 23.44,
+    "extra_days_quoted": 0.0,
+    "on_time_rate": 92.27,
+    "predicted_low_rating_rate": 13.44,
+    "observed_low_rating_rate": 13.37,
+    "low_rating_change_pp": 0.0,
+    "low_rated_orders_change": 0
+   },
+   {
+    "policy": "route p93",
+    "test_orders": 52777,
+    "avg_promised_days": 24.14,
+    "extra_days_quoted": 0.7,
+    "on_time_rate": 93.51,
+    "predicted_low_rating_rate": 12.62,
+    "observed_low_rating_rate": 13.37,
+    "low_rating_change_pp": -0.82,
+    "low_rated_orders_change": -433
+   },
+   {
+    "policy": "route p95",
+    "test_orders": 52777,
+    "avg_promised_days": 26.6,
+    "extra_days_quoted": 3.16,
+    "on_time_rate": 95.17,
+    "predicted_low_rating_rate": 11.69,
+    "observed_low_rating_rate": 13.37,
+    "low_rating_change_pp": -1.75,
+    "low_rated_orders_change": -924
+   }
+  ],
+  "delay_response_train": [
+   {
+    "band": "a: 4+ early",
+    "orders": 39026,
+    "low_rating_rate": 9.04
+   },
+   {
+    "band": "b: 1-3 early",
+    "orders": 1528,
+    "low_rating_rate": 12.96
+   },
+   {
+    "band": "c: on the day",
+    "orders": 421,
+    "low_rating_rate": 15.2
+   },
+   {
+    "band": "d: 1-2 late",
+    "orders": 522,
+    "low_rating_rate": 27.59
+   },
+   {
+    "band": "e: 3-5 late",
+    "orders": 476,
+    "low_rating_rate": 55.46
+   },
+   {
+    "band": "f: 6-10 late",
+    "orders": 588,
+    "low_rating_rate": 74.66
+   },
+   {
+    "band": "g: 11-20 late",
+    "orders": 491,
+    "low_rating_rate": 80.65
+   },
+   {
+    "band": "h: 21+ late",
+    "orders": 310,
+    "low_rating_rate": 72.58
+   }
+  ]
+ }
+}

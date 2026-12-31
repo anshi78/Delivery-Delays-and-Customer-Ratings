@@ -1,0 +1,2 @@
+source_orders,analysed_orders,delivered_without_review,orders_with_duplicate_reviews,review_ids_reused,orders_without_items,multi_seller_orders,unusable_seller_stage,unusable_carrier_stage,first_purchase,last_purchase
+99441,96470,646,547,789,775,1275,1365,24,2016-09-04 21:15:19,2018-10-17 17:30:18

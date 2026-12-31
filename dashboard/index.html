@@ -1,0 +1,1281 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.ol-wrap { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.ol-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400;
+  font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+.ol-lede { color: var(--color-fg); margin: 0; max-width: 62ch; line-height: 1.55; }
+.ol-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption);
+  margin: var(--cds-gap-sm) 0 0; }
+.ol-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.ol-sec > h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium);
+  margin: 0; }
+.ol-q { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.ol-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption);
+  margin: 0; max-width: 72ch; line-height: 1.5; }
+.ol-card { background: var(--color-panel); border: 1px solid var(--color-border-line);
+  border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.ol-tiles { display: grid; gap: var(--cds-gap-md);
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.ol-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted);
+  margin: 0 0 var(--cds-gap-xs); }
+.ol-tile-val { font-family: var(--font-anthropic-serif); font-weight: 400;
+  font-size: var(--cds-font-size-title); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ol-tile-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted);
+  margin: var(--cds-gap-xs) 0 0; line-height: 1.4; }
+.ol-bad { color: var(--color-bad); }
+.ol-ok { color: var(--color-ok); }
+.ol-chart { position: relative; min-height: 260px; }
+.ol-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ol-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.ol-tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .1s;
+  background: var(--cds-surface-popover); border: 1px solid var(--cds-border);
+  box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius);
+  padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption);
+  color: var(--color-fg); max-width: 230px; z-index: 5; line-height: 1.4; }
+.ol-tip b { font-variant-numeric: tabular-nums; }
+.ol-scroll { overflow-x: auto; }
+.ol-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption);
+  font-variant-numeric: tabular-nums; }
+.ol-table th, .ol-table td { text-align: right; padding: var(--cds-pad-sm);
+  border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.ol-table th:first-child, .ol-table td:first-child { text-align: left; }
+.ol-table thead th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium);
+  border-bottom: 1px solid var(--color-fg-muted); }
+.ol-bar-cell { display: flex; align-items: center; gap: var(--cds-gap-xs);
+  justify-content: flex-end; }
+.ol-bar { height: 8px; border-radius: 2px; background: var(--cds-chart-muted); }
+.ol-filters { display: flex; flex-wrap: wrap; align-items: flex-end;
+  gap: var(--cds-gap-md); margin: 0 0 var(--cds-gap-md); }
+.ol-filter { display: flex; flex-direction: column; gap: var(--cds-gap-xs);
+  font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ol-filter .dash-select { background-color: var(--color-bg); color: var(--color-fg);
+  border: 1px solid var(--color-border-line); border-radius: var(--cds-radius);
+  padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); min-width: 150px; }
+.ol-reset { background-color: transparent; color: var(--color-fg-muted);
+  border: 1px solid var(--color-border-line); border-radius: var(--cds-radius);
+  padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); cursor: pointer; }
+.ol-reset:hover { color: var(--color-fg); }
+.ol-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption);
+  padding: var(--cds-pad-md) 0; }
+.ol-callouts { display: grid; gap: var(--cds-gap-md);
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.ol-callout-num { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading);
+  font-variant-numeric: tabular-nums; }
+.ol-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md);
+  font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ol-key { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); }
+.ol-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.ol-err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+.ol-details { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius);
+  padding: var(--cds-pad-md); background: var(--color-panel); }
+.ol-details summary { cursor: pointer; font-size: var(--cds-font-size-caption);
+  color: var(--color-fg-muted); }
+.ol-dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--cds-gap-xs) var(--cds-gap-md);
+  font-size: var(--cds-font-size-caption); margin: var(--cds-gap-md) 0 0; }
+.ol-dl dt { color: var(--color-fg-muted); }
+.ol-dl dd { margin: 0; }
+@media print { .ol-sec { break-before: page; } }
+</style>
+
+<div class="ol-wrap">
+
+  <header class="ol-head">
+    <h1>Delivery delays and customer ratings</h1>
+    <p class="ol-lede">Across
+      <b data-draw="hDelivered" data-source="headline" data-field="delivered_orders" data-row="0">—</b>
+      delivered orders, late delivery is associated with a
+      <b data-draw="hGap" data-source="gap">—</b>-point jump in the share of 1&ndash;2 star reviews.
+      The damage is concentrated: <b data-draw="hTop10" data-source="top10_share">—</b> of all late,
+      low-rated orders sit on just ten state routes, and the worst single one is
+      <b data-draw="hWorst" data-source="routes" data-field="route" data-row="0">—</b>.</p>
+    <p class="ol-sub">Olist Brazilian e-commerce, Sep 2016 &ndash; Aug 2018. Portfolio case study on
+      public Kaggle data (CC BY-NC-SA 4.0), not work commissioned by Olist. Stakeholder roles are
+      assumed. Figures are historical and Brazilian; they do not transfer to other markets.</p>
+  </header>
+
+  <section class="ol-sec" id="kpis">
+    <h2>The five KPIs</h2>
+    <div class="ol-tiles">
+      <div class="ol-card">
+        <p class="ol-tile-label">On-time delivery rate</p>
+        <div class="ol-tile-val" data-draw="kOnTime" data-source="headline" data-field="on_time_rate" data-row="0">—</div>
+        <p class="ol-tile-sub">Delivered on or before the estimated date, of
+          <span data-draw="kOnTimeN" data-source="headline" data-field="delivered_orders" data-row="0">—</span> delivered orders.</p>
+      </div>
+      <div class="ol-card">
+        <p class="ol-tile-label">Average delay, late orders only</p>
+        <div class="ol-tile-val" data-draw="kDelay" data-source="headline" data-field="avg_delay_days" data-row="0">—</div>
+        <p class="ol-tile-sub">Mean days past the estimate across
+          <span data-draw="kDelayN" data-source="headline" data-field="late_orders" data-row="0">—</span> late orders.</p>
+      </div>
+      <div class="ol-card">
+        <p class="ol-tile-label">Low-rating rate</p>
+        <div class="ol-tile-val" data-draw="kLow" data-source="headline" data-field="low_rating_rate" data-row="0">—</div>
+        <p class="ol-tile-sub">Reviews scoring 1 or 2, of
+          <span data-draw="kLowN" data-source="headline" data-field="reviews" data-row="0">—</span> reviews.</p>
+      </div>
+      <div class="ol-card">
+        <p class="ol-tile-label">Rating gap</p>
+        <div class="ol-tile-val ol-bad" data-draw="kGap" data-source="gap">—</div>
+        <p class="ol-tile-sub">Low-rating rate of late orders minus that of on-time orders.
+          Still <span data-draw="kGapAdj" data-source="adjusted_gap" data-field="adjusted_gap_pp" data-row="0">—</span> points
+          after matching on route and category.</p>
+      </div>
+      <div class="ol-card">
+        <p class="ol-tile-label">Late dispatch rate</p>
+        <div class="ol-tile-val" data-draw="kDispatch" data-source="headline" data-field="late_dispatch_rate" data-row="0">—</div>
+        <p class="ol-tile-sub">Orders handed to the carrier after the seller&rsquo;s shipping limit.</p>
+      </div>
+      <div class="ol-card">
+        <p class="ol-tile-label">Late <em>and</em> low-rated</p>
+        <div class="ol-tile-val ol-bad" data-draw="kLateLow" data-source="headline" data-field="late_low_rated" data-row="0">—</div>
+        <p class="ol-tile-sub">The orders this project is trying to remove. This is the number to rank by.</p>
+      </div>
+    </div>
+    <p class="ol-note">Each tile shows its own order count, and every figure on this page can be
+      traced to its query through Sources. Targets are deliberately absent: the BRD says to set them
+      only after the starting values are measured, and these are the starting values.</p>
+  </section>
+
+  <section class="ol-sec" id="cliff">
+    <h2>Ratings fall off a cliff on the third late day</h2>
+    <p class="ol-q">Business question 2 &mdash; at how many days of delay do ratings drop sharply?</p>
+    <div class="ol-card">
+      <div class="ol-chart dash-skeleton" data-draw="curveChart" data-source="delay_curve"></div>
+      <div class="ol-legend">
+        <span class="ol-key"><span class="ol-swatch" data-draw="swEarly"></span>Early or on the promised day</span>
+        <span class="ol-key"><span class="ol-swatch" data-draw="swLate"></span>Late</span>
+      </div>
+    </div>
+    <p class="ol-note">Arriving early buys almost nothing: the low-rating rate is flat near 9% whether
+      an order comes two weeks early or three days early. Missing the date is what costs. One day late
+      roughly doubles the rate, two days triples it, and by day three more than half of all reviews are
+      1 or 2 stars. The curve then flattens again &mdash; past about a week, extra lateness does little
+      further damage, because the customer is already unhappy.</p>
+    <div class="ol-card">
+      <h3 class="ol-tile-label">Low-rating rate by delay band</h3>
+      <div class="ol-scroll">
+        <table class="ol-table" data-source="delay_bands" data-row-key="band">
+          <thead><tr>
+            <th data-field="band">Delay band</th>
+            <th data-field="orders">Orders</th>
+            <th data-field="reviews">Reviews</th>
+            <th data-field="low_rating_rate">Low-rating rate</th>
+            <th data-field="avg_review_score">Average score</th>
+          </tr></thead>
+          <tbody data-draw="bandRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="ol-sec" id="why">
+    <h2>Late customers complain about delivery. On-time ones complain about the product.</h2>
+    <p class="ol-q">Does the delay cause the bad rating, or do bad orders simply tend to arrive late?</p>
+    <div class="ol-card">
+      <div class="ol-chart dash-skeleton" data-draw="blameChart" data-source="text_blame"></div>
+      <div class="ol-legend">
+        <span class="ol-key"><span class="ol-swatch" data-draw="swBlameDel"></span>Complains about delivery</span>
+        <span class="ol-key"><span class="ol-swatch" data-draw="swBlameProd"></span>Complains about the product</span>
+      </div>
+    </div>
+    <div class="ol-callouts">
+      <div class="ol-card">
+        <p class="ol-tile-label">Late 1&ndash;2 star reviews blaming delivery</p>
+        <div class="ol-callout-num ol-bad" data-draw="bDelLate" data-source="text_blame"
+             data-field="pct_blames_delivery" data-where="bucket=late">—</div>
+        <p class="ol-tile-sub">Against
+          <span data-draw="bDelOn" data-source="text_blame" data-field="pct_blames_delivery"
+                data-where="bucket=on_time">—</span> of on-time ones.</p>
+      </div>
+      <div class="ol-card">
+        <p class="ol-tile-label">Late 1&ndash;2 star reviews blaming the product</p>
+        <div class="ol-callout-num ol-ok" data-draw="bPrdLate" data-source="text_blame"
+             data-field="pct_blames_product" data-where="bucket=late">—</div>
+        <p class="ol-tile-sub">Against
+          <span data-draw="bPrdOn" data-source="text_blame" data-field="pct_blames_product"
+                data-where="bucket=on_time">—</span> of on-time ones. The complaint moves, not just its volume.</p>
+      </div>
+      <div class="ol-card">
+        <p class="ol-tile-label">On-time orders whose customer says it never arrived</p>
+        <div class="ol-callout-num" data-draw="bNever" data-source="text_blame"
+             data-field="says_never_arrived" data-where="bucket=on_time">—</div>
+        <p class="ol-tile-sub">The timestamp says delivered on time. The customer says otherwise.</p>
+      </div>
+    </div>
+    <p class="ol-note">This is the part an association cannot supply. If late orders were simply
+      worse orders, their reviews would complain about everything more. Instead the complaint
+      <em>switches</em>: delivery blame rises <b data-draw="ratioDel" data-source="blame_ratio_delivery">—</b>&times;
+      while product blame <em>falls</em> to <b data-draw="ratioPrd" data-source="blame_ratio_product">—</b>&times;
+      the on-time level. A placebo on 4&ndash;5 star reviews confirms the lexicon is not just
+      detecting anger: product complaints there sit at
+      <b data-draw="plcLate" data-source="text_placebo" data-field="pct_mentions_product" data-where="bucket=late">—</b>
+      for late orders and
+      <b data-draw="plcOn" data-source="text_placebo" data-field="pct_mentions_product" data-where="bucket=on_time">—</b>
+      for on-time ones &mdash; effectively identical.</p>
+    <p class="ol-note"><strong>Limits.</strong> Only 41% of reviews carry text, and the lexicon is
+      recall-limited: on a hand-checked sample every flagged review was a genuine delivery
+      complaint, but roughly a third of real ones were missed through misspellings and slang. The
+      rates are therefore lower bounds, and the comparison assumes the miss rate is similar for
+      late and on-time reviews. The non-receipt count also means the on-time baseline already
+      contains delivery failures, so the gap understates the true effect of delivery problems.</p>
+  </section>
+
+  <section class="ol-sec" id="stages">
+    <h2>The carrier, not the seller, owns most of the delay</h2>
+    <p class="ol-q">Business question 3 &mdash; is the delay mainly with the seller or the carrier?</p>
+    <div class="ol-callouts">
+      <div class="ol-card">
+        <p class="ol-tile-label">Extra days a late order spends with the carrier</p>
+        <div class="ol-callout-num ol-bad" data-draw="cCarrier" data-source="excess_stage" data-field="excess_carrier_days" data-row="0">—</div>
+        <p class="ol-tile-sub">Against the on-time average for the same stage.</p>
+      </div>
+      <div class="ol-card">
+        <p class="ol-tile-label">Extra days with the seller</p>
+        <div class="ol-callout-num" data-draw="cSeller" data-source="excess_stage" data-field="excess_seller_days" data-row="0">—</div>
+        <p class="ol-tile-sub">Dispatch to the carrier, measured from payment approval.</p>
+      </div>
+      <div class="ol-card">
+        <p class="ol-tile-label">Late orders that were dispatched <em>on time</em></p>
+        <div class="ol-callout-num ol-bad" data-draw="cBlame" data-source="dispatch_ok_share">—</div>
+        <p class="ol-tile-sub">The seller met the shipping limit and the parcel still arrived late.</p>
+      </div>
+    </div>
+    <div class="ol-card">
+      <h3 class="ol-tile-label">Where the days go, on time versus late</h3>
+      <div class="ol-chart dash-skeleton" data-draw="stageChart" data-source="stages"></div>
+      <div class="ol-legend">
+        <span class="ol-key"><span class="ol-swatch" data-draw="swApproval"></span>Payment approval</span>
+        <span class="ol-key"><span class="ol-swatch" data-draw="swSeller"></span>Seller to carrier</span>
+        <span class="ol-key"><span class="ol-swatch" data-draw="swCarrier"></span>Carrier to customer</span>
+      </div>
+    </div>
+    <p class="ol-note">An on-time order takes about 11 days end to end; a late one takes about 34.
+      Almost the whole difference is carrier transit. That is the single most decision-relevant finding
+      here: seller coaching alone cannot fix this problem, because most late orders left the seller on
+      schedule. Seller coaching is still worth doing &mdash; it addresses the minority of late orders
+      where dispatch slipped, and those sellers are individually identifiable below.</p>
+  </section>
+
+  <section class="ol-sec" id="routes">
+    <h2>Ten routes hold two thirds of the damage</h2>
+    <p class="ol-q">Business question 4 &mdash; which state routes cause the most late, low-rated orders?</p>
+    <div class="ol-card">
+      <h3 class="ol-tile-label">Cumulative share of late, low-rated orders, routes ranked worst first</h3>
+      <div class="ol-chart dash-skeleton" data-draw="concChart" data-source="concentration"></div>
+    </div>
+    <div class="ol-card">
+      <h3 class="ol-tile-label">Routes ranked by late, low-rated orders (minimum 200 delivered orders)</h3>
+      <div class="ol-filters">
+        <label class="ol-filter">From (seller state)
+          <select class="dash-select" id="route-from" data-draw="fromState" data-source="routes"
+                  aria-label="Filter routes by seller state"></select></label>
+        <label class="ol-filter">To (customer state)
+          <select class="dash-select" id="route-to" data-draw="toState" data-source="routes"
+                  aria-label="Filter routes by customer state"></select></label>
+        <button type="button" class="ol-reset" id="route-reset" hidden>Clear filters</button>
+      </div>
+      <p class="ol-note">Showing <b data-draw="nShown" data-source="routes_shown">—</b>,
+        holding <b data-draw="nShownBad" data-source="routes_shown_late_low">—</b> late, low-rated
+        orders. The filter applies to this table only; the chart above stays portfolio-wide so the
+        shares still add to 100%.</p>
+      <p class="ol-empty" data-draw="routeEmpty" hidden>No ranked route matches that pair of states.
+        Only routes with at least 200 delivered orders are ranked.</p>
+      <div class="ol-scroll">
+        <table class="ol-table" data-source="routes" data-row-key="route">
+          <thead><tr>
+            <th data-field="route">Route</th>
+            <th data-field="orders">Orders</th>
+            <th data-field="late_rate">Late rate</th>
+            <th data-field="avg_delay_days">Avg delay</th>
+            <th data-field="late_low_rated">Late &amp; low-rated</th>
+            <th data-field="low_rating_rate">Low-rating rate</th>
+          </tr></thead>
+          <tbody data-draw="routeRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="ol-note">Two routes behave differently and need different fixes.
+      S&atilde;o Paulo to Rio de Janeiro is a genuinely bad route: a 14% late rate on high volume.
+      S&atilde;o Paulo to S&atilde;o Paulo is a good route with so much volume that its small
+      failure rate still produces hundreds of angry customers. Ranking by rate alone would have
+      hidden the second; ranking by count alone would have hidden the small, badly broken northern
+      routes. The table shows both.</p>
+  </section>
+
+  <section class="ol-sec" id="sellers">
+    <h2>Sellers worth coaching</h2>
+    <p class="ol-q">Business question 4 &mdash; which sellers cause the most late, low-rated orders?</p>
+    <div class="ol-card">
+      <h3 class="ol-tile-label">Top sellers by late, low-rated orders (minimum 50 single-seller orders)</h3>
+      <div class="ol-scroll">
+        <table class="ol-table" data-source="sellers" data-row-key="seller_id">
+          <thead><tr>
+            <th data-field="seller_id">Seller</th>
+            <th data-field="seller_state">State</th>
+            <th data-field="orders">Orders</th>
+            <th data-field="late_rate">Late rate</th>
+            <th data-field="late_dispatch_rate">Late dispatch</th>
+            <th data-field="late_low_rated">Late &amp; low-rated</th>
+            <th data-field="avg_review_score">Avg score</th>
+          </tr></thead>
+          <tbody data-draw="sellerRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="ol-note">Sellers below 50 delivered orders are excluded, so a seller with three orders
+      and three complaints cannot top the list by chance. Read the late dispatch column, not the late
+      rate: dispatch is the part a seller actually controls. The sellers at the top of this list by
+      volume mostly dispatch on schedule, which means their late orders are a carrier problem wearing
+      a seller&rsquo;s name. Sellers combining high volume with high late dispatch are the real
+      coaching list.</p>
+  </section>
+
+  <section class="ol-sec" id="categories">
+    <h2>Category matters less than route</h2>
+    <p class="ol-q">Requirement FR3 &mdash; KPIs by product category.</p>
+    <div class="ol-card">
+      <h3 class="ol-tile-label">Categories by late rate (minimum 500 delivered orders)</h3>
+      <div class="ol-scroll">
+        <table class="ol-table" data-source="categories" data-row-key="category">
+          <thead><tr>
+            <th data-field="category">Category</th>
+            <th data-field="orders">Orders</th>
+            <th data-field="late_rate">Late rate</th>
+            <th data-field="low_rating_rate">Low-rating rate</th>
+            <th data-field="late_low_rated">Late &amp; low-rated</th>
+          </tr></thead>
+          <tbody data-draw="catRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="ol-note">Late rates sit in a narrow band across categories, roughly 5% to 8%, against a
+      route spread of 4% to 24%. So lateness is a geography and carrier problem far more than a
+      product problem. Categories differ much more in their baseline low-rating rate, which is about
+      the product rather than the delivery &mdash; office furniture is rated harshly whether or not
+      it is late. That is exactly why the rating gap is also reported adjusted for category.</p>
+  </section>
+
+  <section class="ol-sec" id="trend">
+    <h2>On-time performance is volatile, not drifting</h2>
+    <p class="ol-q">Business question 1 &mdash; what share of orders arrive late, and is it changing?</p>
+    <div class="ol-card">
+      <div class="ol-chart dash-skeleton" data-draw="trendChart" data-source="monthly"></div>
+      <div class="ol-legend">
+        <span class="ol-key"><span class="ol-swatch" data-draw="swOnTime"></span>On-time rate</span>
+        <span class="ol-key"><span class="ol-swatch" data-draw="swLowRate"></span>Low-rating rate</span>
+        <span class="ol-key">Hollow points mark months with too few orders to read</span>
+      </div>
+    </div>
+    <p class="ol-note">There is no steady decline to explain. Instead there are shocks:
+      November 2017 (Black Friday) and, much worse, February and March 2018, when on-time delivery
+      fell to 81% and the low-rating rate roughly doubled. The two lines move together, which is the
+      trend-level version of the same association. Months are counted by purchase date; orders
+      purchased after August 2018 are still undelivered in this extract and are left out rather than
+      shown as a collapse.</p>
+  </section>
+
+  <section class="ol-sec" id="promise">
+    <h2>The promise covers the average journey, not the slow one</h2>
+    <p class="ol-q">Business question 5 &mdash; are estimated dates realistic for each route?</p>
+    <div class="ol-card">
+      <div class="ol-chart dash-skeleton" data-draw="promiseChart" data-source="states"></div>
+    </div>
+    <p class="ol-note">Padding the promise in plain days does not explain who misses.
+      Across these 21 states the late rate moves <em>against</em> the average buffer
+      (correlation &minus;0.70): the states with the most spare days are the ones that
+      deliver on time. What does track lateness is whether the promise covers the route&rsquo;s
+      slow tail. Plotted here is the promised date minus the time the slowest 10% of orders
+      actually take. Where that is negative the promise never covered the tail, and those are
+      exactly the states that miss most (correlation &minus;0.94). Alagoas is promised 33 days
+      on a route whose slowest tenth takes 40, and misses 21% of the time; Paran&aacute; is
+      promised 5 days beyond its own slow tail and misses 4%. The fix is to set promise dates
+      from a high percentile of each route&rsquo;s own distribution rather than from a flat
+      national rule &mdash; and on the worst routes that means promising later, not sooner.</p>
+  </section>
+
+  <section class="ol-sec" id="policy">
+    <h2>What a better promise would actually be worth</h2>
+    <p class="ol-q">A counterfactual, not a finding: promise dates set from each route&rsquo;s own
+      distribution, fitted on orders purchased before 2018 and judged only on 2018 orders.</p>
+    <div class="ol-card">
+      <div class="ol-chart dash-skeleton" data-draw="policyChart" data-source="policy_frontier"></div>
+      <div class="ol-legend">
+        <span class="ol-key"><span class="ol-swatch" data-draw="swPolRoute"></span>Route-specific percentile rule</span>
+        <span class="ol-key"><span class="ol-swatch" data-draw="swPolActual"></span>The flat rule actually used</span>
+      </div>
+    </div>
+    <div class="ol-scroll">
+      <table class="ol-table" data-source="policy_frontier" data-row-key="policy">
+        <thead><tr>
+          <th data-field="policy">Promise rule</th>
+          <th data-field="avg_promised_days">Days quoted</th>
+          <th data-field="extra_days_quoted">vs today</th>
+          <th data-field="on_time_rate">Promises kept</th>
+          <th data-field="predicted_low_rating_rate">Predicted low-rating rate</th>
+          <th data-field="low_rated_orders_change">Low-rated orders</th>
+        </tr></thead>
+        <tbody data-draw="policyRows"></tbody>
+      </table>
+    </div>
+    <p class="ol-note">Two things follow, and the first is a correction to the obvious story.
+      The flat rule in use is <em>not</em> naive: at 23.4 days quoted it already sits around a
+      92nd-percentile promise, so most of its generosity is already earned. Targeting alone is
+      therefore a small win &mdash; the route p92 rule quotes
+      <b data-draw="polP92Days" data-source="policy_frontier" data-field="extra_days_quoted" data-where="policy=route p92">—</b>
+      days against today and still keeps more promises, which makes it strictly better but worth
+      only about <b data-draw="polP92Orders" data-source="policy_frontier" data-field="low_rated_orders_change" data-where="policy=route p92">—</b>
+      low-rated orders over eight months. The real lever is the percentile itself: p95 costs
+      <b data-draw="polP95Days" data-source="policy_frontier" data-field="extra_days_quoted" data-where="policy=route p95">—</b>
+      extra quoted days and avoids about
+      <b data-draw="polP95Orders" data-source="policy_frontier" data-field="low_rated_orders_change" data-where="policy=route p95">—</b>.
+      That is the trade to put to the sponsor, not a recommendation to adopt.</p>
+    <p class="ol-note"><strong>How far this can be trusted.</strong> The model is calibrated: applied
+      to the rule actually in use it predicts a
+      <b data-draw="polCalPred" data-source="policy_frontier" data-field="predicted_low_rating_rate" data-where="policy=actual (flat rule in use)">—</b>
+      low-rating rate against an observed
+      <b data-draw="polCalObs" data-source="policy_frontier" data-field="observed_low_rating_rate" data-where="policy=actual (flat rule in use)">—</b>,
+      out of sample. Three assumptions carry real weight. Ratings must respond to the
+      <em>missed promise</em> rather than to elapsed time, which the complaint evidence above
+      supports but does not prove. Delivery times must not change when promises do &mdash; yet the
+      seller&rsquo;s shipping limit is derived from the promise, so a longer promise may invite later
+      dispatch and erode part of the gain. And a longer quoted date may cost sales at checkout:
+      this data has no browsing or basket records, so that cost cannot be measured here at all. It
+      is the main reason this is framed as a trade rather than an answer.</p>
+  </section>
+
+  <section class="ol-sec" id="scope">
+    <h2>What is counted, and what is not</h2>
+    <div class="ol-callouts">
+      <div class="ol-card">
+        <h3 class="ol-tile-label">Orders excluded from the analysis</h3>
+        <div class="ol-scroll">
+          <table class="ol-table" data-source="coverage" data-row-key="reason">
+            <thead><tr><th data-field="reason">Reason</th><th data-field="orders">Orders</th></tr></thead>
+            <tbody data-draw="coverRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="ol-card">
+        <h3 class="ol-tile-label">Data quality facts that qualify every number</h3>
+        <dl class="ol-dl" data-draw="qualityList" data-source="quality"></dl>
+      </div>
+    </div>
+    <p class="ol-note">Cancelled and undelivered orders are reported here rather than dropped
+      silently, so the problem is not understated. They are excluded from the KPIs because an order
+      that never arrived has no delivery date to compare against an estimate &mdash; which also means
+      this study cannot see the customers who gave up and cancelled.</p>
+
+    <details class="ol-details">
+      <summary>Definitions, method and the limits of this analysis</summary>
+      <dl class="ol-dl">
+        <dt>On time</dt>
+        <dd>Delivery date on or before the estimated date, compared as whole dates. The source
+          estimate always carries a 00:00:00 time, so a timestamp comparison would wrongly mark a
+          parcel handed over at 2pm on the promised day as 14 hours late.</dd>
+        <dt>Delay days</dt>
+        <dd>Delivery date minus estimated date, in whole days. Negative means early.</dd>
+        <dt>Low rating</dt>
+        <dd>A review scoring 1 or 2. Where an order had several reviews, the latest is kept;
+          646 delivered orders have no review and are excluded from rating figures only.</dd>
+        <dt>Late dispatch</dt>
+        <dd>Handed to the carrier after the latest shipping limit on the order&rsquo;s items.</dd>
+        <dt>Route</dt>
+        <dd>Seller state to customer state, on single-seller orders only. A multi-seller order
+          cannot be attributed to one route or one seller, so 1,275 such orders are left out of the
+          route and seller rankings but kept in every portfolio-level KPI.</dd>
+        <dt>Stage split</dt>
+        <dd>Purchase to approval, approval to carrier pickup, pickup to customer. Where the source
+          timestamps are out of sequence the stage is recorded as unknown rather than as a negative
+          duration; 1,365 orders have an unusable seller stage on that basis.</dd>
+        <dt>Association, not cause</dt>
+        <dd>This measures that late orders <em>are associated with</em> low ratings. It does not
+          prove delay causes the rating: an order that arrives late may also have been damaged, out
+          of stock or wrongly described. The adjusted gap repeats the comparison inside 243 route
+          and category strata and reweights to the on-time case mix; the gap falls from 53.1 to
+          49.4 points, so case mix explains only a small part of it. That is strong evidence of a
+          real link, and still not an experiment.</dd>
+        <dt>Minimum counts</dt>
+        <dd>Routes need 200 delivered orders, sellers 50, categories 500, states 300, before they
+          are ranked. Without a floor, small sellers and thin routes dominate any rate ranking by
+          chance alone.</dd>
+      </dl>
+    </details>
+  </section>
+</div>
+
+<script>
+(function () {
+  const d = window.d3, C = window.dash.colors;
+  const fmtInt = d.format(",d"), fmt1 = d.format(".1f"), fmt2 = d.format(".2f");
+  const num = (v) => (v === null || v === undefined || v === "" ? null : +v);
+  const pct = (v) => (v === null ? "—" : fmt1(v) + "%");
+  const MUTED = "var(--cds-chart-muted)", CRIT = "var(--cds-chart-status-critical)",
+        GRID = "var(--cds-chart-grid)", AXIS = "var(--cds-chart-axis)";
+
+  function undress(el) { el.classList.remove("dash-skeleton"); }
+  function ready(el, id) {
+    const s = window.dash.data(id);
+    if (s.status !== "loading") undress(el);
+    if (s.status === "error") {
+      el.replaceChildren(Object.assign(document.createElement("p"),
+        { className: "ol-err", textContent: "This chart could not load its data." }));
+      return null;
+    }
+    if (s.status !== "ok" || !s.data || !s.data.length) { el.replaceChildren(); return null; }
+    return s.data;
+  }
+  function swatch(name, color) {
+    window.dash.draw(name, (el) => { el.style.background = color; });
+  }
+  // A drawing can run before its box has been laid out, when every width is 0.
+  // Drawing then would bake in a guessed width that the CSS scales up, so a
+  // chart waits for a real one instead. The host redraws on a width change;
+  // this observer covers the case where none follows.
+  function widthOf(el) {
+    for (let n = el; n; n = n.parentElement) {
+      const w = n.clientWidth || Math.round(n.getBoundingClientRect().width);
+      if (w) return w;
+    }
+    return 0;
+  }
+  const waitingForWidth = new WeakMap();
+  function chartDraw(name, render) {
+    window.dash.draw(name, (el) => {
+      const w = widthOf(el);
+      if (w > 1) {
+        const ro = waitingForWidth.get(el);
+        if (ro) { ro.disconnect(); waitingForWidth.delete(el); }
+        render(el, w);
+        return;
+      }
+      if (!waitingForWidth.has(el) && typeof ResizeObserver === "function") {
+        const ro = new ResizeObserver(() => {
+          if (widthOf(el) > 1) {
+            ro.disconnect(); waitingForWidth.delete(el); window.dash.draw(name);
+          }
+        });
+        ro.observe(el);
+        waitingForWidth.set(el, ro);
+      }
+    });
+  }
+  function canvas(el, height, width) {
+    el.replaceChildren();
+    const w = Math.max(width || widthOf(el) || 320, 240);
+    const tip = document.createElement("div");
+    tip.className = "ol-tip";
+    const svg = d.select(el).append("svg")
+      .attr("viewBox", `0 0 ${w} ${height}`).attr("width", w).attr("height", height);
+    el.appendChild(tip);
+    return { svg, w, h: height, tip };
+  }
+  function showTip(tip, el, ev, html) {
+    tip.innerHTML = "";
+    tip.appendChild(html);
+    const b = el.getBoundingClientRect();
+    let x = ev.clientX - b.left + 12, y = ev.clientY - b.top + 12;
+    if (x + 230 > b.width) x = Math.max(4, b.width - 234);
+    tip.style.left = x + "px"; tip.style.top = y + "px"; tip.style.opacity = 1;
+  }
+  function tipBody(lines) {
+    const f = document.createDocumentFragment();
+    lines.forEach(([k, v]) => {
+      const p = document.createElement("div");
+      const s = document.createElement("span"); s.textContent = k + " ";
+      const b = document.createElement("b"); b.textContent = v;
+      p.append(s, b); f.appendChild(p);
+    });
+    return f;
+  }
+
+  // ---------- computed figures -------------------------------------------
+  window.dash.calc("gap", {
+    inputs: ["rating_gap"],
+    title: "Rating gap",
+    description: "Low-rating rate of late orders minus that of on-time orders, in percentage points.",
+    fn: (rating_gap) => {
+      const late = rating_gap.find((r) => r.bucket === "late");
+      const on = rating_gap.find((r) => r.bucket === "on_time");
+      if (!late || !on) return null;
+      return +(num(late.low_rating_rate) - num(on.low_rating_rate)).toFixed(1);
+    },
+  });
+  window.dash.calc("top10_share", {
+    inputs: ["concentration"],
+    title: "Share of damage on the ten worst routes",
+    description: "Cumulative share of all late, low-rated orders held by the ten worst state routes.",
+    fn: (concentration) => {
+      const r = concentration.find((x) => num(x.rk) === 10);
+      return r ? num(r.cumulative_pct) : null;
+    },
+  });
+  window.dash.calc("dispatch_ok_share", {
+    inputs: ["blame"],
+    title: "Late orders dispatched on time",
+    description: "Share of late orders where the seller met the shipping limit, so the lateness arose after pickup.",
+    fn: (blame) => {
+      const r = blame.find((x) => x.dispatch === "dispatched_on_time");
+      return r ? num(r.share_of_late) : null;
+    },
+  });
+
+  // ---------- headline sentence and tiles --------------------------------
+  const text = (name, id, pick) => window.dash.draw(name, (el) => {
+    const s = window.dash.data(id);
+    if (s.status !== "loading") undress(el);
+    const ok = s.status === "ok" && s.data !== null &&
+               (!Array.isArray(s.data) || s.data.length);
+    el.textContent = ok ? pick(s.data) : "—";
+  });
+
+  text("hDelivered", "headline", (r) => fmtInt(num(r[0].delivered_orders)));
+  text("hGap", "gap", (v) => fmt1(v));
+  text("hTop10", "top10_share", (v) => fmt1(v) + "%");
+  text("hWorst", "routes", (r) => r[0].route);
+  text("kOnTime", "headline", (r) => pct(num(r[0].on_time_rate)));
+  text("kOnTimeN", "headline", (r) => fmtInt(num(r[0].delivered_orders)));
+  text("kDelay", "headline", (r) => fmt1(num(r[0].avg_delay_days)) + " days");
+  text("kDelayN", "headline", (r) => fmtInt(num(r[0].late_orders)));
+  text("kLow", "headline", (r) => pct(num(r[0].low_rating_rate)));
+  text("kLowN", "headline", (r) => fmtInt(num(r[0].reviews)));
+  text("kGap", "gap", (v) => "+" + fmt1(v) + " pts");
+  text("kGapAdj", "adjusted_gap", (r) => fmt1(num(r[0].adjusted_gap_pp)));
+  text("kDispatch", "headline", (r) => pct(num(r[0].late_dispatch_rate)));
+  text("kLateLow", "headline", (r) => fmtInt(num(r[0].late_low_rated)));
+  text("cCarrier", "excess_stage", (r) => "+" + fmt1(num(r[0].excess_carrier_days)) + " days");
+  text("cSeller", "excess_stage", (r) => "+" + fmt1(num(r[0].excess_seller_days)) + " days");
+  text("cBlame", "dispatch_ok_share", (v) => fmt1(v) + "%");
+
+  swatch("swEarly", MUTED); swatch("swLate", CRIT);
+  swatch("swApproval", MUTED); swatch("swSeller", C[1] || MUTED); swatch("swCarrier", CRIT);
+  swatch("swOnTime", C[0]); swatch("swLowRate", CRIT);
+
+  // ---------- the cliff ---------------------------------------------------
+  chartDraw("curveChart", (el, boxWidth) => {
+    const rows = ready(el, "delay_curve"); if (!rows) return;
+    const data = rows.map((r) => ({
+      day: num(r.delay_days), rate: num(r.low_rating_rate),
+      orders: num(r.orders), score: num(r.avg_review_score),
+    })).sort((a, b) => a.day - b.day);
+
+    const H = 300, m = { top: 16, right: 14, bottom: 46, left: 46 };
+    const { svg, w, tip } = canvas(el, H, boxWidth);
+    svg.attr("role", "img").attr("aria-label",
+      "Bar chart of the share of 1 to 2 star reviews by days early or late. " +
+      "The share is flat near 9 percent for early deliveries and rises steeply after the promised " +
+      "day, passing 50 percent by three days late.");
+
+    const x = d.scaleBand().domain(data.map((r) => r.day)).range([m.left, w - m.right]).padding(0.18);
+    const y = d.scaleLinear().domain([0, d.max(data, (r) => r.rate) * 1.1]).nice()
+      .range([H - m.bottom, m.top]);
+
+    svg.append("g").selectAll("line").data(y.ticks(5)).join("line")
+      .attr("x1", m.left).attr("x2", w - m.right).attr("y1", y).attr("y2", y)
+      .attr("stroke", GRID).attr("stroke-width", 1);
+
+    svg.append("g").attr("transform", `translate(0,${H - m.bottom})`)
+      .call(d.axisBottom(x).tickValues(x.domain().filter((v) => v % 2 === 0))
+        .tickFormat((v) => (v > 0 ? "+" + v : v)))
+      .call((g) => g.select(".domain").attr("stroke", AXIS))
+      .call((g) => g.selectAll(".tick line").attr("stroke", AXIS));
+    svg.append("g").attr("transform", `translate(${m.left},0)`)
+      .call(d.axisLeft(y).ticks(5).tickFormat((v) => v + "%"))
+      .call((g) => g.select(".domain").remove())
+      .call((g) => g.selectAll(".tick line").remove());
+
+    svg.append("text").attr("x", (m.left + w - m.right) / 2).attr("y", H - 6)
+      .attr("text-anchor", "middle").text("Days early (−) or late (+) against the estimated date");
+
+    const zero = x(0) + x.bandwidth() + x.step() * 0.09 - x.bandwidth();
+    svg.append("line").attr("x1", x(0) - x.step() * 0.09).attr("x2", x(0) - x.step() * 0.09)
+      .attr("y1", m.top).attr("y2", H - m.bottom)
+      .attr("stroke", "var(--cds-chart-reference)").attr("stroke-dasharray", "3 3");
+
+    svg.append("g").selectAll("rect").data(data).join("rect")
+      .attr("x", (r) => x(r.day)).attr("width", x.bandwidth())
+      .attr("y", (r) => y(r.rate)).attr("height", (r) => H - m.bottom - y(r.rate))
+      .attr("rx", 2)
+      .style("fill", (r) => (r.day > 0 ? CRIT : MUTED))
+      .on("pointermove", (ev, r) => showTip(tip, el, ev, tipBody([
+        [r.day > 0 ? r.day + " day(s) late" : (r.day === 0 ? "On the promised day" : (-r.day) + " day(s) early"), ""],
+        ["Low-rating rate", pct(r.rate)],
+        ["Average score", fmt2(r.score)],
+        ["Orders", fmtInt(r.orders)],
+      ])))
+      .on("pointerleave", () => { tip.style.opacity = 0; });
+  });
+
+  window.dash.draw("bandRows", (el) => {
+    const rows = ready(el, "delay_bands"); if (!rows) return;
+    const tb = d.select(el);
+    tb.selectAll("tr").data(rows).join("tr").each(function (r) {
+      const cells = [
+        r.band.replace(/^\d+:\s*/, ""),
+        fmtInt(num(r.orders)), fmtInt(num(r.reviews)),
+        pct(num(r.low_rating_rate)), fmt2(num(r.avg_review_score)),
+      ];
+      d.select(this).selectAll("td").data(cells).join("td")
+        .style("color", (_, i) => (i === 3 && num(r.low_rating_rate) > 50 ? "var(--color-bad)" : null))
+        .text((v) => v);
+    });
+  });
+
+  // ---------- stages ------------------------------------------------------
+  chartDraw("stageChart", (el, boxWidth) => {
+    const rows = ready(el, "stages"); if (!rows) return;
+    const data = rows.map((r) => ({
+      bucket: r.bucket === "late" ? "Late orders" : "On-time orders",
+      approval: num(r.approval_days) || 0,
+      seller: num(r.seller_days) || 0,
+      carrier: num(r.carrier_days) || 0,
+      total: num(r.total_days), promised: num(r.promised_days),
+    })).reverse();
+
+    const H = 210, m = { top: 16, right: 14, bottom: 42, left: 104 };
+    const { svg, w, tip } = canvas(el, H, boxWidth);
+    svg.attr("role", "img").attr("aria-label",
+      "Stacked bars comparing the average days spent in payment approval, seller dispatch and " +
+      "carrier transit for on-time and late orders. Late orders spend far longer in carrier transit.");
+
+    const keys = [["approval", MUTED, "Payment approval"],
+                  ["seller", C[1] || MUTED, "Seller to carrier"],
+                  ["carrier", CRIT, "Carrier to customer"]];
+    const maxX = d.max(data, (r) => r.approval + r.seller + r.carrier) * 1.08;
+    const x = d.scaleLinear().domain([0, maxX]).range([m.left, w - m.right]);
+    const y = d.scaleBand().domain(data.map((r) => r.bucket)).range([m.top, H - m.bottom]).padding(0.34);
+
+    svg.append("g").attr("transform", `translate(0,${H - m.bottom})`)
+      .call(d.axisBottom(x).ticks(6).tickFormat((v) => v + "d"))
+      .call((g) => g.select(".domain").attr("stroke", AXIS))
+      .call((g) => g.selectAll(".tick line").attr("stroke", AXIS));
+    svg.append("g").attr("transform", `translate(${m.left},0)`)
+      .call(d.axisLeft(y)).call((g) => g.select(".domain").remove())
+      .call((g) => g.selectAll(".tick line").remove());
+
+    data.forEach((r) => {
+      let acc = 0;
+      keys.forEach(([k, color, label]) => {
+        const v = r[k]; if (!v) return;
+        svg.append("rect")
+          .attr("x", x(acc)).attr("width", Math.max(0, x(acc + v) - x(acc)))
+          .attr("y", y(r.bucket)).attr("height", y.bandwidth()).style("fill", color)
+          .on("pointermove", (ev) => showTip(tip, el, ev, tipBody([
+            [r.bucket, ""], [label, fmt2(v) + " days"],
+            ["Total time", fmt1(r.total) + " days"],
+            ["Promised", fmt1(r.promised) + " days"],
+          ])))
+          .on("pointerleave", () => { tip.style.opacity = 0; });
+        acc += v;
+      });
+      svg.append("text").attr("x", x(acc) + 6).attr("y", y(r.bucket) + y.bandwidth() / 2)
+        .attr("dominant-baseline", "middle").text(fmt1(r.total) + " days");
+    });
+
+    svg.append("text").attr("x", (m.left + w - m.right) / 2).attr("y", H - 6)
+      .attr("text-anchor", "middle").text("Average days from purchase to delivery");
+  });
+
+  // ---------- concentration ----------------------------------------------
+  chartDraw("concChart", (el, boxWidth) => {
+    const rows = ready(el, "concentration"); if (!rows) return;
+    const data = rows.map((r) => ({
+      rk: num(r.rk), route: r.route, cum: num(r.cumulative_pct), n: num(r.late_low_rated),
+    })).sort((a, b) => a.rk - b.rk);
+
+    const H = 260, m = { top: 16, right: 14, bottom: 58, left: 46 };
+    const { svg, w, tip } = canvas(el, H, boxWidth);
+    svg.attr("role", "img").attr("aria-label",
+      "Line showing the cumulative share of late, low-rated orders as routes are added worst first. " +
+      "Ten routes reach about two thirds of the total.");
+
+    const x = d.scalePoint().domain(data.map((r) => r.route)).range([m.left, w - m.right]).padding(0.5);
+    const y = d.scaleLinear().domain([0, 100]).range([H - m.bottom, m.top]);
+
+    svg.append("g").selectAll("line").data(y.ticks(5)).join("line")
+      .attr("x1", m.left).attr("x2", w - m.right).attr("y1", y).attr("y2", y)
+      .attr("stroke", GRID);
+
+    const tenth = data.find((r) => r.rk === 10);
+    if (tenth) {
+      svg.append("line").attr("x1", m.left).attr("x2", w - m.right)
+        .attr("y1", y(tenth.cum)).attr("y2", y(tenth.cum))
+        .attr("stroke", "var(--cds-chart-reference)").attr("stroke-dasharray", "4 3");
+      svg.append("text").attr("x", w - m.right).attr("y", y(tenth.cum) - 6)
+        .attr("text-anchor", "end").text("Ten routes: " + fmt1(tenth.cum) + "%");
+    }
+
+    svg.append("path").datum(data).attr("fill", "none").style("stroke", C[0])
+      .attr("stroke-width", 2).attr("stroke-linejoin", "round")
+      .attr("d", d.line().x((r) => x(r.route)).y((r) => y(r.cum)));
+
+    svg.append("g").selectAll("circle").data(data).join("circle")
+      .attr("cx", (r) => x(r.route)).attr("cy", (r) => y(r.cum)).attr("r", 4)
+      .style("fill", (r) => (r.rk <= 10 ? C[0] : MUTED))
+      .on("pointermove", (ev, r) => showTip(tip, el, ev, tipBody([
+        [r.route, ""], ["Rank", "#" + r.rk],
+        ["Late & low-rated here", fmtInt(r.n)],
+        ["Running share", pct(r.cum)],
+      ])))
+      .on("pointerleave", () => { tip.style.opacity = 0; });
+
+    const every = data.length > 10 ? Math.ceil(data.length / 8) : 1;
+    svg.append("g").attr("transform", `translate(0,${H - m.bottom})`)
+      .call(d.axisBottom(x).tickValues(data.filter((_, i) => i % every === 0).map((r) => r.route)))
+      .call((g) => g.select(".domain").attr("stroke", AXIS))
+      .call((g) => g.selectAll(".tick line").attr("stroke", AXIS))
+      .call((g) => g.selectAll("text").attr("transform", "rotate(-35)")
+        .attr("text-anchor", "end").attr("dx", "-0.4em").attr("dy", "0.5em"));
+    svg.append("g").attr("transform", `translate(${m.left},0)`)
+      .call(d.axisLeft(y).ticks(5).tickFormat((v) => v + "%"))
+      .call((g) => g.select(".domain").remove())
+      .call((g) => g.selectAll(".tick line").remove());
+  });
+
+  // ---------- ranked tables ----------------------------------------------
+  function barCell(td, value, max, color) {
+    const wrap = document.createElement("span");
+    wrap.className = "ol-bar-cell";
+    const label = document.createElement("span");
+    label.textContent = pct(value);
+    const bar = document.createElement("span");
+    bar.className = "ol-bar";
+    bar.style.width = Math.max(2, (value / max) * 46) + "px";
+    bar.style.background = color;
+    wrap.append(label, bar);
+    td.replaceChildren(wrap);
+  }
+
+  // ----- route filter ---------------------------------------------------
+  const routeParams = () => {
+    const p = window.dash.params() || {};
+    return { from: p.route_from || "", to: p.route_to || "" };
+  };
+  const applyRouteFilter = (rows) => {
+    const { from, to } = routeParams();
+    return rows.filter((r) => (!from || r.seller_state === from) &&
+                              (!to || r.customer_state === to));
+  };
+
+  window.dash.calc("routes_shown", {
+    inputs: ["routes"],
+    title: "Ranked routes shown",
+    description: "Routes matching the state filter on the route table, of those with at least 200 delivered orders.",
+    fn: (routes) => applyRouteFilter(routes).length,
+  });
+  window.dash.calc("routes_shown_late_low", {
+    inputs: ["routes"],
+    title: "Late, low-rated orders in the routes shown",
+    description: "Late and low-rated orders summed over the routes matching the state filter.",
+    fn: (routes) => d.sum(applyRouteFilter(routes), (r) => num(r.late_low_rated)),
+  });
+
+  function stateSelect(name, column, param, allLabel) {
+    window.dash.draw(name, (sel) => {
+      const s = window.dash.data("routes");
+      if (s.status !== "loading") undress(sel);
+      const rows = s.status === "ok" ? s.data : [];
+      const opts = Array.from(new Set(rows.map((r) => r[column]))).filter(Boolean).sort();
+      sel.replaceChildren(new Option(allLabel, ""), ...opts.map((v) => new Option(v, v)));
+      sel.value = routeParams()[param] || "";
+      sel.onchange = () => {
+        const key = param === "from" ? "route_from" : "route_to";
+        window.dash.setParams({ [key]: sel.value || null });
+      };
+    });
+  }
+  stateSelect("fromState", "seller_state", "from", "All seller states");
+  stateSelect("toState", "customer_state", "to", "All destination states");
+
+  text("nShown", "routes_shown", (v) => fmtInt(v) + (v === 1 ? " route" : " routes"));
+  text("nShownBad", "routes_shown_late_low", (v) => fmtInt(v));
+
+  // the Clear button's words are fixed, so it is not a drawing: only its state changes
+  document.querySelectorAll("#route-reset").forEach((b) => {
+    b.addEventListener("click", () =>
+      window.dash.setParams({ route_from: null, route_to: null }));
+  });
+  window.dash.onData(() => {
+    const { from, to } = routeParams();
+    document.querySelectorAll("#route-reset").forEach((b) => { b.hidden = !from && !to; });
+  });
+
+  window.dash.draw("routeEmpty", (el) => {
+    const s = window.dash.data("routes");
+    el.hidden = !(s.status === "ok" && applyRouteFilter(s.data).length === 0);
+  });
+
+  window.dash.draw("routeRows", (el) => {
+    const rows = ready(el, "routes"); if (!rows) return;
+    const top = applyRouteFilter(rows).slice(0, 15);
+    const maxLate = d.max(top, (r) => num(r.late_rate)) || 1;
+    d.select(el).selectAll("tr").data(top, (r) => r.route).join("tr").each(function (r) {
+      const tr = d.select(this);
+      tr.selectAll("td").data([0, 1, 2, 3, 4, 5]).join("td").each(function (i) {
+        if (i === 0) this.textContent = r.route;
+        else if (i === 1) this.textContent = fmtInt(num(r.orders));
+        else if (i === 2) barCell(this, num(r.late_rate), maxLate, CRIT);
+        else if (i === 3) this.textContent = fmt1(num(r.avg_delay_days)) + "d";
+        else if (i === 4) this.textContent = fmtInt(num(r.late_low_rated));
+        else this.textContent = pct(num(r.low_rating_rate));
+      });
+    });
+  });
+
+  window.dash.draw("sellerRows", (el) => {
+    const rows = ready(el, "sellers"); if (!rows) return;
+    const top = rows.slice(0, 15);
+    const maxDisp = d.max(top, (r) => num(r.late_dispatch_rate)) || 1;
+    d.select(el).selectAll("tr").data(top).join("tr").each(function (r) {
+      const tr = d.select(this);
+      tr.selectAll("td").data([0, 1, 2, 3, 4, 5, 6]).join("td").each(function (i) {
+        if (i === 0) { this.textContent = r.seller_id.slice(0, 8) + "…"; this.title = ""; }
+        else if (i === 1) this.textContent = r.seller_state;
+        else if (i === 2) this.textContent = fmtInt(num(r.orders));
+        else if (i === 3) this.textContent = pct(num(r.late_rate));
+        else if (i === 4) barCell(this, num(r.late_dispatch_rate), maxDisp, CRIT);
+        else if (i === 5) this.textContent = fmtInt(num(r.late_low_rated));
+        else this.textContent = fmt2(num(r.avg_review_score));
+      });
+    });
+  });
+
+  window.dash.draw("catRows", (el) => {
+    const rows = ready(el, "categories"); if (!rows) return;
+    const top = rows.slice(0, 12);
+    const maxLate = d.max(top, (r) => num(r.late_rate)) || 1;
+    d.select(el).selectAll("tr").data(top).join("tr").each(function (r) {
+      d.select(this).selectAll("td").data([0, 1, 2, 3, 4]).join("td").each(function (i) {
+        if (i === 0) this.textContent = r.category.replace(/_/g, " ");
+        else if (i === 1) this.textContent = fmtInt(num(r.orders));
+        else if (i === 2) barCell(this, num(r.late_rate), maxLate, CRIT);
+        else if (i === 3) this.textContent = pct(num(r.low_rating_rate));
+        else this.textContent = fmtInt(num(r.late_low_rated));
+      });
+    });
+  });
+
+  // ----- what low raters complain about ---------------------------------
+  const blameRatio = (field) => (text_blame) => {
+    const l = text_blame.find((r) => r.bucket === "late");
+    const o = text_blame.find((r) => r.bucket === "on_time");
+    if (!l || !o || !num(o[field])) return null;
+    return +(num(l[field]) / num(o[field])).toFixed(2);
+  };
+  window.dash.calc("blame_ratio_delivery", {
+    inputs: ["text_blame"], title: "Delivery blame, late versus on time",
+    description: "Share of late low-ratings blaming delivery divided by the same share for on-time low-ratings.",
+    fn: blameRatio("pct_blames_delivery"),
+  });
+  window.dash.calc("blame_ratio_product", {
+    inputs: ["text_blame"], title: "Product blame, late versus on time",
+    description: "Share of late low-ratings blaming the product divided by the same share for on-time low-ratings.",
+    fn: blameRatio("pct_blames_product"),
+  });
+
+  swatch("swBlameDel", CRIT); swatch("swBlameProd", C[1] || MUTED);
+  swatch("swPolRoute", C[0]); swatch("swPolActual", CRIT);
+
+  const cell = (id, field, bucket) => (rows) => {
+    const r = rows.find((x) => x.bucket === bucket || x.policy === bucket);
+    return r ? r[field] : null;
+  };
+  text("bDelLate", "text_blame", (r) => pct(num(cell(0,"pct_blames_delivery","late")(r))));
+  text("bDelOn",   "text_blame", (r) => pct(num(cell(0,"pct_blames_delivery","on_time")(r))));
+  text("bPrdLate", "text_blame", (r) => pct(num(cell(0,"pct_blames_product","late")(r))));
+  text("bPrdOn",   "text_blame", (r) => pct(num(cell(0,"pct_blames_product","on_time")(r))));
+  text("bNever",   "text_blame", (r) => fmtInt(num(cell(0,"says_never_arrived","on_time")(r))));
+  text("ratioDel", "blame_ratio_delivery", (v) => fmt1(v));
+  text("ratioPrd", "blame_ratio_product", (v) => fmt2(v));
+  text("plcLate",  "text_placebo", (r) => pct(num(cell(0,"pct_mentions_product","late")(r))));
+  text("plcOn",    "text_placebo", (r) => pct(num(cell(0,"pct_mentions_product","on_time")(r))));
+
+  chartDraw("blameChart", (el, boxWidth) => {
+    const rows = ready(el, "text_blame"); if (!rows) return;
+    const data = rows.map((r) => ({
+      bucket: r.bucket === "late" ? "Late orders" : "On-time orders",
+      delivery: num(r.pct_blames_delivery), product: num(r.pct_blames_product),
+      n: num(r.low_rated_with_text),
+    })).reverse();
+
+    const H = 250, m = { top: 16, right: 14, bottom: 46, left: 120 };
+    const { svg, w, tip } = canvas(el, H, boxWidth);
+    svg.attr("role", "img").attr("aria-label",
+      "Grouped bars. Among 1 to 2 star reviews, late orders blame delivery about 70 percent of " +
+      "the time and the product about 4 percent, while on-time orders blame delivery 24 percent " +
+      "and the product 20 percent.");
+
+    const y0 = d.scaleBand().domain(data.map((r) => r.bucket)).range([m.top, H - m.bottom]).padding(0.25);
+    const y1 = d.scaleBand().domain(["delivery", "product"]).range([0, y0.bandwidth()]).padding(0.18);
+    const x = d.scaleLinear().domain([0, 100]).range([m.left, w - m.right]);
+
+    svg.append("g").selectAll("line").data(x.ticks(5)).join("line")
+      .attr("y1", m.top).attr("y2", H - m.bottom).attr("x1", x).attr("x2", x).attr("stroke", GRID);
+
+    data.forEach((r) => {
+      [["delivery", CRIT, "Complains about delivery"], ["product", C[1] || MUTED, "Complains about the product"]]
+        .forEach(([k, color, label]) => {
+          svg.append("rect").attr("x", x(0)).attr("width", Math.max(0, x(r[k]) - x(0)))
+            .attr("y", y0(r.bucket) + y1(k)).attr("height", y1.bandwidth()).attr("rx", 2)
+            .style("fill", color)
+            .on("pointermove", (ev) => showTip(tip, el, ev, tipBody([
+              [r.bucket + ", 1-2 star", ""], [label, pct(r[k])],
+              ["Reviews with text", fmtInt(r.n)],
+            ])))
+            .on("pointerleave", () => { tip.style.opacity = 0; });
+          svg.append("text").attr("x", x(r[k]) + 6)
+            .attr("y", y0(r.bucket) + y1(k) + y1.bandwidth() / 2)
+            .attr("dominant-baseline", "middle").text(pct(r[k]));
+        });
+    });
+
+    svg.append("g").attr("transform", `translate(0,${H - m.bottom})`)
+      .call(d.axisBottom(x).ticks(5).tickFormat((v) => v + "%"))
+      .call((g) => g.select(".domain").attr("stroke", AXIS))
+      .call((g) => g.selectAll(".tick line").attr("stroke", AXIS));
+    svg.append("g").attr("transform", `translate(${m.left},0)`)
+      .call(d.axisLeft(y0)).call((g) => g.select(".domain").remove())
+      .call((g) => g.selectAll(".tick line").remove());
+    svg.append("text").attr("x", (m.left + w - m.right) / 2).attr("y", H - 6)
+      .attr("text-anchor", "middle").text("Share of 1-2 star reviews with written text");
+  });
+
+  // ----- promise policy frontier -----------------------------------------
+  text("polP92Days",  "policy_frontier", (r) => { const v = num(cell(0,"extra_days_quoted","route p92")(r)); return (v>0?"+":"") + fmt1(v); });
+  text("polP92Orders","policy_frontier", (r) => fmtInt(Math.abs(num(cell(0,"low_rated_orders_change","route p92")(r)))));
+  text("polP95Days",  "policy_frontier", (r) => { const v = num(cell(0,"extra_days_quoted","route p95")(r)); return (v>0?"+":"") + fmt1(v); });
+  text("polP95Orders","policy_frontier", (r) => fmtInt(Math.abs(num(cell(0,"low_rated_orders_change","route p95")(r)))));
+  text("polCalPred",  "policy_frontier", (r) => pct(num(cell(0,"predicted_low_rating_rate","actual (flat rule in use)")(r))));
+  text("polCalObs",   "policy_frontier", (r) => pct(num(cell(0,"observed_low_rating_rate","actual (flat rule in use)")(r))));
+
+  chartDraw("policyChart", (el, boxWidth) => {
+    const rows = ready(el, "policy_frontier"); if (!rows) return;
+    const data = rows.map((r) => ({
+      policy: r.policy, days: num(r.avg_promised_days), onTime: num(r.on_time_rate),
+      low: num(r.predicted_low_rating_rate), change: num(r.low_rated_orders_change),
+      isActual: /^actual/.test(r.policy),
+    })).sort((a, b) => a.days - b.days);
+    const route = data.filter((r) => !r.isActual);
+
+    const H = 300, m = { top: 20, right: 20, bottom: 50, left: 50 };
+    const { svg, w, tip } = canvas(el, H, boxWidth);
+    svg.attr("role", "img").attr("aria-label",
+      "Days quoted against the share of promises kept. The route-specific percentile rules form " +
+      "a rising curve; the flat rule actually in use sits below that curve, keeping fewer " +
+      "promises than a route rule of the same cost.");
+
+    const x = d.scaleLinear().domain(d.extent(data, (r) => r.days)).nice().range([m.left, w - m.right]);
+    const y = d.scaleLinear().domain([85, 97]).range([H - m.bottom, m.top]);
+
+    svg.append("g").selectAll("line").data(y.ticks(5)).join("line")
+      .attr("x1", m.left).attr("x2", w - m.right).attr("y1", y).attr("y2", y).attr("stroke", GRID);
+
+    svg.append("path").datum(route).attr("fill", "none").style("stroke", C[0])
+      .attr("stroke-width", 2).attr("d", d.line().x((r) => x(r.days)).y((r) => y(r.onTime)));
+
+    svg.append("g").selectAll("circle").data(data).join("circle")
+      .attr("cx", (r) => x(r.days)).attr("cy", (r) => y(r.onTime))
+      .attr("r", (r) => (r.isActual ? 7 : 5))
+      .style("fill", (r) => (r.isActual ? CRIT : C[0]))
+      .style("stroke", (r) => (r.isActual ? CRIT : C[0]))
+      .on("pointermove", (ev, r) => showTip(tip, el, ev, tipBody([
+        [r.policy, ""],
+        ["Days quoted", fmt1(r.days)],
+        ["Promises kept", pct(r.onTime)],
+        ["Predicted low-rating rate", pct(r.low)],
+        ["Low-rated orders vs today", r.isActual ? "—" : (r.change > 0 ? "+" : "") + fmtInt(r.change)],
+      ])))
+      .on("pointerleave", () => { tip.style.opacity = 0; });
+
+    // the flat rule sits just under the curve, so its label goes below the dot
+    // to keep clear of the neighbouring percentile label
+    svg.append("g").selectAll("text").data(data).join("text")
+      .attr("x", (r) => x(r.days))
+      .attr("y", (r) => y(r.onTime) + (r.isActual ? 20 : -11))
+      .attr("text-anchor", "middle")
+      .style("font-weight", (r) => (r.isActual ? "600" : null))
+      .text((r) => (r.isActual ? "today" : r.policy.replace("route ", "")));
+
+    svg.append("g").attr("transform", `translate(0,${H - m.bottom})`)
+      .call(d.axisBottom(x).ticks(6).tickFormat((v) => v + "d"))
+      .call((g) => g.select(".domain").attr("stroke", AXIS))
+      .call((g) => g.selectAll(".tick line").attr("stroke", AXIS));
+    svg.append("g").attr("transform", `translate(${m.left},0)`)
+      .call(d.axisLeft(y).ticks(5).tickFormat((v) => v + "%"))
+      .call((g) => g.select(".domain").remove())
+      .call((g) => g.selectAll(".tick line").remove());
+    svg.append("text").attr("x", (m.left + w - m.right) / 2).attr("y", H - 6)
+      .attr("text-anchor", "middle").text("Average days quoted to the customer");
+  });
+
+  window.dash.draw("policyRows", (el) => {
+    const rows = ready(el, "policy_frontier"); if (!rows) return;
+    const data = rows.slice().sort((a, b) => num(a.avg_promised_days) - num(b.avg_promised_days));
+    d.select(el).selectAll("tr").data(data, (r) => r.policy).join("tr").each(function (r) {
+      const actual = /^actual/.test(r.policy);
+      const chg = num(r.low_rated_orders_change);
+      d.select(this).selectAll("td").data([0,1,2,3,4,5]).join("td").each(function (i) {
+        if (i === 0) { this.textContent = r.policy; this.style.fontWeight = actual ? "600" : null; }
+        else if (i === 1) this.textContent = fmt1(num(r.avg_promised_days)) + "d";
+        else if (i === 2) this.textContent = actual ? "—" : (num(r.extra_days_quoted) > 0 ? "+" : "") + fmt1(num(r.extra_days_quoted)) + "d";
+        else if (i === 3) this.textContent = pct(num(r.on_time_rate));
+        else if (i === 4) this.textContent = pct(num(r.predicted_low_rating_rate));
+        else {
+          this.textContent = actual ? "—" : (chg > 0 ? "+" : "") + fmtInt(chg);
+          this.style.color = actual ? null : (chg < 0 ? "var(--color-ok)" : "var(--color-bad)");
+        }
+      });
+    });
+  });
+
+  window.dash.draw("coverRows", (el) => {
+    const rows = ready(el, "coverage"); if (!rows) return;
+    d.select(el).selectAll("tr").data(rows).join("tr").each(function (r) {
+      d.select(this).selectAll("td").data([r.reason, fmtInt(num(r.orders))]).join("td").text((v) => v);
+    });
+  });
+
+  window.dash.draw("qualityList", (el) => {
+    const rows = ready(el, "quality"); if (!rows) return;
+    const q = rows[0];
+    const items = [
+      ["Source orders", fmtInt(num(q.source_orders))],
+      ["Analysed here", fmtInt(num(q.analysed_orders))],
+      ["Delivered, no review", fmtInt(num(q.delivered_without_review))],
+      ["Orders with duplicate reviews", fmtInt(num(q.orders_with_duplicate_reviews))],
+      ["Review IDs reused across orders", fmtInt(num(q.review_ids_reused))],
+      ["Orders with no line items", fmtInt(num(q.orders_without_items))],
+      ["Multi-seller orders", fmtInt(num(q.multi_seller_orders))],
+      ["Unusable seller stage", fmtInt(num(q.unusable_seller_stage))],
+      ["Unusable carrier stage", fmtInt(num(q.unusable_carrier_stage))],
+    ];
+    const f = document.createDocumentFragment();
+    items.forEach(([k, v]) => {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v;
+      f.append(dt, dd);
+    });
+    el.replaceChildren(f);
+  });
+
+  // ---------- monthly trend ----------------------------------------------
+  chartDraw("trendChart", (el, boxWidth) => {
+    const rows = ready(el, "monthly"); if (!rows) return;
+    const data = rows.map((r) => ({
+      month: r.month, date: d.utcParse("%Y-%m")(r.month),
+      onTime: num(r.on_time_rate), low: num(r.low_rating_rate),
+      orders: num(r.orders), delay: num(r.avg_delay_days), thin: num(r.low_volume) === 1,
+    })).filter((r) => r.date).sort((a, b) => a.date - b.date);
+
+    const H = 300, m = { top: 18, right: 14, bottom: 48, left: 46 };
+    const { svg, w, tip } = canvas(el, H, boxWidth);
+    svg.attr("role", "img").attr("aria-label",
+      "Two lines by month: the on-time delivery rate and the low-rating rate. The on-time rate " +
+      "stays near 95 percent but drops sharply in late 2017 and again in February and March 2018, " +
+      "when the low-rating rate rises.");
+
+    const x = d.scaleUtc().domain(d.extent(data, (r) => r.date)).range([m.left, w - m.right]);
+    const y = d.scaleLinear().domain([0, 100]).range([H - m.bottom, m.top]);
+
+    svg.append("g").selectAll("line").data(y.ticks(5)).join("line")
+      .attr("x1", m.left).attr("x2", w - m.right).attr("y1", y).attr("y2", y).attr("stroke", GRID);
+
+    [["onTime", C[0]], ["low", CRIT]].forEach(([key, color]) => {
+      svg.append("path").datum(data).attr("fill", "none").style("stroke", color)
+        .attr("stroke-width", 2).attr("stroke-linejoin", "round")
+        .attr("d", d.line().x((r) => x(r.date)).y((r) => y(r[key])));
+      svg.append("g").selectAll("circle").data(data).join("circle")
+        .attr("cx", (r) => x(r.date)).attr("cy", (r) => y(r[key])).attr("r", 3)
+        .style("fill", (r) => (r.thin ? "var(--color-bg)" : color))
+        .style("stroke", color).style("stroke-width", 1.5);
+    });
+
+    svg.append("g").selectAll("rect").data(data).join("rect")
+      .attr("x", (r) => x(r.date) - 9).attr("width", 18).attr("y", m.top)
+      .attr("height", H - m.bottom - m.top).attr("fill", "transparent")
+      .on("pointermove", (ev, r) => showTip(tip, el, ev, tipBody([
+        [d.utcFormat("%B %Y")(r.date) + (r.thin ? " (too few orders)" : ""), ""],
+        ["On-time rate", pct(r.onTime)],
+        ["Low-rating rate", pct(r.low)],
+        ["Avg delay when late", r.delay === null ? "—" : fmt1(r.delay) + " days"],
+        ["Orders", fmtInt(r.orders)],
+      ])))
+      .on("pointerleave", () => { tip.style.opacity = 0; });
+
+    svg.append("g").attr("transform", `translate(0,${H - m.bottom})`)
+      .call(d.axisBottom(x).ticks(Math.max(3, Math.floor(w / 110))).tickFormat(d.utcFormat("%b %Y")))
+      .call((g) => g.select(".domain").attr("stroke", AXIS))
+      .call((g) => g.selectAll(".tick line").attr("stroke", AXIS));
+    svg.append("g").attr("transform", `translate(${m.left},0)`)
+      .call(d.axisLeft(y).ticks(5).tickFormat((v) => v + "%"))
+      .call((g) => g.select(".domain").remove())
+      .call((g) => g.selectAll(".tick line").remove());
+    svg.append("text").attr("x", (m.left + w - m.right) / 2).attr("y", H - 6)
+      .attr("text-anchor", "middle").text("Month of purchase");
+  });
+
+  // ---------- promise versus reality -------------------------------------
+  chartDraw("promiseChart", (el, boxWidth) => {
+    const rows = ready(el, "states"); if (!rows) return;
+    const data = rows.map((r) => ({
+      state: r.state, cover: num(r.promise_minus_p90), late: num(r.late_rate),
+      orders: num(r.orders), promised: num(r.promised_days), actual: num(r.actual_days),
+      p90: num(r.p90_actual_days), buffer: num(r.buffer_days),
+    }));
+
+    const H = 320, m = { top: 18, right: 20, bottom: 50, left: 48 };
+    const { svg, w, tip } = canvas(el, H, boxWidth);
+    svg.attr("role", "img").attr("aria-label",
+      "Scatter of destination states: how far the promised date sits beyond the time the " +
+      "slowest tenth of orders takes, against the late rate. States whose promise does not " +
+      "cover that slow tail have much higher late rates.");
+
+    const x = d.scaleLinear().domain(d.extent(data, (r) => r.cover)).nice()
+      .range([m.left, w - m.right]);
+    const y = d.scaleLinear().domain([0, d.max(data, (r) => r.late) * 1.15]).nice()
+      .range([H - m.bottom, m.top]);
+    const r = d.scaleSqrt().domain([0, d.max(data, (v) => v.orders)]).range([2, 18]);
+
+    svg.append("g").selectAll("line").data(y.ticks(5)).join("line")
+      .attr("x1", m.left).attr("x2", w - m.right).attr("y1", y).attr("y2", y).attr("stroke", GRID);
+
+    if (x.domain()[0] < 0 && x.domain()[1] > 0) {
+      svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.top).attr("y2", H - m.bottom)
+        .attr("stroke", "var(--cds-chart-reference)").attr("stroke-dasharray", "4 3");
+      svg.append("text").attr("x", x(0) - 6).attr("y", m.top + 10).attr("text-anchor", "end")
+        .text("promise misses the slow tail");
+    }
+    svg.append("g").selectAll("circle").data(data).join("circle")
+      .attr("cx", (v) => x(v.cover)).attr("cy", (v) => y(v.late)).attr("r", (v) => r(v.orders))
+      .style("fill", (v) => (v.cover < 0 ? CRIT : C[0])).style("fill-opacity", 0.45)
+      .style("stroke", (v) => (v.cover < 0 ? CRIT : C[0]))
+      .on("pointermove", (ev, v) => showTip(tip, el, ev, tipBody([
+        ["Destination " + v.state, ""],
+        ["Late rate", pct(v.late)],
+        ["Promised", fmt1(v.promised) + " days"],
+        ["Typical journey", fmt1(v.actual) + " days"],
+        ["Slowest 10% take", fmt1(v.p90) + " days"],
+        ["Promise beyond that", (v.cover >= 0 ? "+" : "") + fmt1(v.cover) + " days"],
+        ["Orders", fmtInt(v.orders)],
+      ])))
+      .on("pointerleave", () => { tip.style.opacity = 0; });
+
+    svg.append("g").selectAll("text").data(data)
+      .join("text").attr("x", (v) => x(v.cover)).attr("y", (v) => y(v.late) - r(v.orders) - 4)
+      .attr("text-anchor", "middle").text((v) => v.state);
+
+    svg.append("g").attr("transform", `translate(0,${H - m.bottom})`)
+      .call(d.axisBottom(x).ticks(6).tickFormat((v) => v + "d"))
+      .call((g) => g.select(".domain").attr("stroke", AXIS))
+      .call((g) => g.selectAll(".tick line").attr("stroke", AXIS));
+    svg.append("g").attr("transform", `translate(${m.left},0)`)
+      .call(d.axisLeft(y).ticks(5).tickFormat((v) => v + "%"))
+      .call((g) => g.select(".domain").remove())
+      .call((g) => g.selectAll(".tick line").remove());
+    svg.append("text").attr("x", (m.left + w - m.right) / 2).attr("y", H - 6)
+      .attr("text-anchor", "middle")
+      .text("Promised days beyond the slowest tenth of journeys  •  circle size = order volume");
+  });
+})();
+</script>
