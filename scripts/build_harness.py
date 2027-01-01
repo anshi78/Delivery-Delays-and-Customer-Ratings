@@ -26,7 +26,6 @@ def tokens(m):
 --color-fg:{m['text']};--color-fg-muted:{m['muted']};--color-bg:{m['ground']};
 --color-panel:{m['card']};--color-border-line:{m['border']};
 --color-ok:{m['good']};--color-warn:{m['warning']};--color-bad:{m['bad']};
---font-anthropic-sans:system-ui;--font-anthropic-serif:Georgia,serif;
 --cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:19px;
 --cds-font-size-title:30px;--cds-font-weight-medium:500;
 --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:20px;--cds-gap-xl:30px;

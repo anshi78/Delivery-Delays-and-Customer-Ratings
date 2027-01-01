@@ -1,8 +1,9 @@
 <meta name="dash-one-writer">
 <meta name="dash-form" content="dashboard">
 <style>
-.ol-wrap { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
-.ol-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400;
+.ol-wrap { --ol-serif: Georgia, "Times New Roman", serif;
+  display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.ol-head h1 { font-family: var(--ol-serif, Georgia, serif); font-weight: 400;
   font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
 .ol-lede { color: var(--color-fg); margin: 0; max-width: 62ch; line-height: 1.55; }
 .ol-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption);
@@ -19,7 +20,7 @@
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .ol-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted);
   margin: 0 0 var(--cds-gap-xs); }
-.ol-tile-val { font-family: var(--font-anthropic-serif); font-weight: 400;
+.ol-tile-val { font-family: var(--ol-serif, Georgia, serif); font-weight: 400;
   font-size: var(--cds-font-size-title); line-height: 1.1; font-variant-numeric: tabular-nums; }
 .ol-tile-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted);
   margin: var(--cds-gap-xs) 0 0; line-height: 1.4; }
@@ -60,7 +61,7 @@
   padding: var(--cds-pad-md) 0; }
 .ol-callouts { display: grid; gap: var(--cds-gap-md);
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-.ol-callout-num { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading);
+.ol-callout-num { font-family: var(--ol-serif, Georgia, serif); font-size: var(--cds-font-size-heading);
   font-variant-numeric: tabular-nums; }
 .ol-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md);
   font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
